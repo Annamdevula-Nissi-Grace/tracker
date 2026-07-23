@@ -66,6 +66,6 @@ const SCHEDULE_CONFIG = {
   get totalDeadlineDays(){ return this.totalWorkDays + this.bufferDays; } // 89
 };
 
-window.FIREBASE_CONFIG = FIREBASE_CONFIG;
+FIREBASE_CONFIG = firebaseConfig; 
 window.USERS = USERS;
 window.SCHEDULE_CONFIG = SCHEDULE_CONFIG;
