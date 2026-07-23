@@ -53,10 +53,10 @@ const firebaseConfig = {
   person. See README for a stronger option if you ever need one.
 ------------------------------------------------------------- */
 const USERS = [
-  { id: "nissi",    name: "Nissi Grace", password: "24B91A6112",  role: "student" },
-  { id: "lakshmi",  name: "Naga Lakshmi", password: "24B91A61023", role: "student" },
-  { id: "poornima", name: "Poornima",    password: "24B91A6115",  role: "student" },
-  { id: "naresh",   name: "Naresh",      password: "1234",        role: "admin"   }
+  { id: "nissi",    name: "Nissi Grace",   role: "student" },
+  { id: "lakshmi",  name: "Naga Lakshmi",  role: "student" },
+  { id: "poornima", name: "Poornima",      role: "student" },
+  { id: "admin",   name: "Naresh",         role: "teacher" }
 ];
 
 /* ---------- 3. DEADLINE / SCHEDULE SETTINGS ---------- */
