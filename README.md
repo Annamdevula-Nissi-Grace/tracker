@@ -53,19 +53,25 @@ from the rules you set, not from hiding these values.
        match /qfnn_feed/{docId} {
          allow read, write: if true;
        }
+       match /users/{docId} {
+         allow read, write: if true;
+       }
      }
    }
    ```
 
    This keeps it simple (matches "no risky API keys / no complicated backend"),
    but note it means anyone with your Firebase project URL could technically
-   write to it — fine for a 4-person class project, not for anything sensitive.
-   If you ever want it locked down further, tell me and I'll set up Firebase
-   Authentication + per-user rules instead.
+   read or write it, including the `users` collection that holds passwords —
+   fine for a 4-person class project, not for anything sensitive. If you ever
+   want it locked down further, tell me and I'll set up Firebase Authentication
+   + per-user rules instead.
 
 Until you complete this step, the app still works — it just falls back to
 **local-only mode** (a banner at the top will say "Local only"), which is the
-exact "resets on a different browser" problem you started with.
+exact "resets on a different browser" problem you started with. In local-only
+mode there's no password to check against, so it lets anyone in and tells you
+so — that mode is for quick previewing only, not real use.
 
 ## 2. Deploy it somewhere everyone can open
 
@@ -80,17 +86,29 @@ Simplest free option: **GitHub Pages**.
 
 ## 3. Logins
 
-| Name | Password | Role |
-|---|---|---|
-| Nissi Grace | 24B91A6112 | Student |
-| Naga Lakshmi | 24B91A61023 | Student |
-| Poornima | 24B91A6115 | Student |
-| Naresh | 1234 | Teacher (same permissions as everyone — just labeled "Teacher" in the UI) |
+Passwords are **not** in this codebase anymore — they live in your Firestore
+`users` collection (one document per person, fields: `id`, `name`, `role`,
+`password`). `config.js` only has `id` / `name` / `role`, and each `id` there
+must exactly match the `id` field in the matching Firestore document, e.g.:
 
-**Security note:** this is a lightweight app-level gate, visible in the page
-source to anyone who opens dev tools — it stops casual mix-ups, not a
-determined snoop. Don't reuse a password here that matters elsewhere. Change
-any of these anytime in `config.js`.
+| id (must match Firestore) | name | role |
+|---|---|---|
+| nissi | Nissi Grace | student |
+| lakshmi | Naga Lakshmi | student |
+| poornima | Poornima | student |
+| naresh | Naresh | admin (Teacher) |
+
+To change anyone's password, edit it directly in the Firestore console —
+no code changes or re-deploy needed. To add/rename a person, edit both
+`config.js` (id/name/role) and the matching Firestore document.
+
+**Security note:** with the open rules above, the `users` collection (and
+therefore the passwords) is technically readable by anyone who has your
+Firebase project ID and knows to query it — there's no real secret-keeping
+happening, just an extra step compared to before. This is a soft gate against
+casual mix-ups, not real account security. If that ever matters more than
+convenience, say the word and I'll switch this to real Firebase Authentication
+(still free, no card needed).
 
 ## 4. How the deadline math works
 
@@ -134,8 +152,8 @@ ask.
 - `data.js` — the 12-week syllabus and 5 papers (unchanged from your original
   file) plus `weeklyQuiz`, 12 sets of 5 revision questions (one set per week,
   `|`-separated). Edit freely.
-- `config.js` — names/passwords, Firebase config, program start date, total
-  working days/buffer.
+- `config.js` — names/ids/roles, Firebase config, program start date, total
+  working days/buffer. (Passwords live in Firestore, not here — see section 3.)
 
 ## Panels — answering "how many panels do we have"
 

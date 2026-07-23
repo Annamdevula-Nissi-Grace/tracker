@@ -42,7 +42,47 @@ function selectLoginName(user, btn){
   document.getElementById("loginSubmitBtn").onclick = ()=>tryLogin(user, input.value);
   input.onkeydown = (e)=>{ if(e.key === "Enter") tryLogin(user, input.value); };
 }
+function tryLogin(user, pass){
+  const errEl = document.getElementById("loginError");
+  const btn = document.getElementById("loginSubmitBtn");
+  errEl.textContent = "";
 
+  if(!firestoreReady){
+    // No Firebase connected at all (e.g. local preview/testing) — nothing to
+    // check the password against, so we can't verify it. Let the person in
+    // but say so clearly, rather than pretending it's secure.
+    errEl.textContent = "";
+    showToast("Firebase isn't connected, so the password couldn't be checked.");
+    localStorage.setItem("qfnn_current_user_id", user.id);
+    bootAsUser(user);
+    return;
+  }
+
+  btn.disabled = true;
+  btn.textContent = "Checking…";
+  db.collection("users").where("id", "==", user.id).limit(1).get()
+    .then(snap=>{
+      btn.disabled = false;
+      btn.textContent = "Enter";
+      if(snap.empty){
+        errEl.textContent = "No Firestore record with id \"" + user.id + "\" in the \"users\" collection.";
+        return;
+      }
+      const record = snap.docs[0].data();
+      if(String(record.password) !== String(pass)){
+        errEl.textContent = "Wrong password. Try again.";
+        return;
+      }
+      localStorage.setItem("qfnn_current_user_id", user.id);
+      bootAsUser(user);
+    })
+    .catch(e=>{
+      btn.disabled = false;
+      btn.textContent = "Enter";
+      console.error("login lookup failed", e);
+      errEl.textContent = "Couldn't reach Firestore — check your connection and Firestore rules.";
+    });
+}
 function tryAutoLogin(){
   const savedId = localStorage.getItem("qfnn_current_user_id");
   if(!savedId) return false;
@@ -818,7 +858,10 @@ function renderAll(){
   if(activeTab==="roadmap") renderRoadmap();
   if(activeTab==="today") renderToday();
   if(activeTab==="papers") renderPapers();
-  if(activeTab==="team") renderTeam();
+  if(activeTab==="team"){
+    if(currentUser && currentUser.role==="admin") renderAdminReports();
+    else renderTeam();
+  }
 }
 
 document.querySelectorAll(".tab-btn").forEach(btn=>{
@@ -843,6 +886,21 @@ function bootAsUser(user){
   document.getElementById("appRoot").style.display = "block";
   document.getElementById("whoName").textContent = user.name + (user.role==="admin" ? " (Teacher)" : "");
   document.getElementById("whoAvatar").textContent = user.name.slice(0,1);
+
+  const teamTabBtn = document.querySelector('.tab-btn[data-tab="team"]');
+  if(user.role === "admin"){
+    // Teacher gets a completely different page: only Reports + Literature.
+    document.querySelector('.tab-btn[data-tab="today"]').style.display = "none";
+    document.querySelector('.tab-btn[data-tab="roadmap"]').style.display = "none";
+    teamTabBtn.textContent = "Reports";
+    document.querySelectorAll(".tab-btn").forEach(b=>b.classList.remove("active"));
+    teamTabBtn.classList.add("active");
+    document.getElementById("mainToday").style.display = "none";
+    document.getElementById("mainPapers").style.display = "none";
+    document.getElementById("mainTeam").style.display = "block";
+  } else {
+    teamTabBtn.textContent = "Team Progress";
+  }
 
   loadState(user.id, (state)=>{
     STATE = state;

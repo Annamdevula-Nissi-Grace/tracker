@@ -1,0 +1,1290 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<meta name="theme-color" content="#10112a">
+<title>QFNN-FFD Research Lab</title>
+<style>
+
+  :root{
+    --bg: #10112А;
+    --bg: #10112a;
+    --bg-2: #171938;
+    --card: #1c1f45;
+    --card-2: #21254f;
+    --border: #33366b;
+    --text: #eceafc;
+    --text-dim: #a6a8cf;
+    --text-faint: #6f72a0;
+    --violet: #8b7bff;
+    --violet-dim: #5c53a8;
+    --cyan: #4fd6c4;
+    --amber: #ffb454;
+    --danger: #ff6b6b;
+    --radius: 14px;
+    --serif: Georgia, 'Times New Roman', serif;
+    --sans: -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, Helvetica, Arial, sans-serif;
+    --mono: 'SF Mono', SFMono-Regular, Menlo, Consolas, monospace;
+  }
+  *{ box-sizing: border-box; }
+  html,body{ margin:0; padding:0; }
+  body{
+    background: radial-gradient(circle at 15% 0%, #1a1c48 0%, var(--bg) 45%);
+    color: var(--text);
+    font-family: var(--sans);
+    min-height: 100vh;
+    -webkit-font-smoothing: antialiased;
+  }
+  a { color: var(--cyan); }
+
+  /* ---------- Top bar ---------- */
+  .topbar{
+    display:flex; align-items:center; justify-content:space-between;
+    padding: 22px 28px 16px 28px;
+    flex-wrap: wrap; gap: 14px;
+    border-bottom: 1px solid var(--border);
+  }
+  .brand{ display:flex; align-items:center; gap:14px; }
+  .brand-mark{
+    width:38px; height:38px; border-radius:50%;
+    background: conic-gradient(from 200deg, var(--violet), var(--cyan), var(--violet));
+    position:relative; flex-shrink:0;
+    box-shadow: 0 0 22px rgba(139,123,255,0.45);
+  }
+  .brand-mark::after{
+    content:""; position:absolute; inset:9px; border-radius:50%;
+    background: var(--bg-2);
+  }
+  .brand h1{
+    font-family: var(--serif); font-weight:400; font-size:22px; margin:0;
+    letter-spacing: 0.3px;
+  }
+  .brand p{ margin:2px 0 0 0; color:var(--text-faint); font-size:12.5px; letter-spacing:0.5px; text-transform:uppercase; }
+
+  .overall-progress{ display:flex; align-items:center; gap:12px; }
+  .ring{ position:relative; width:56px; height:56px; }
+  .ring svg{ transform: rotate(-90deg); }
+  .ring-bg{ fill:none; stroke: var(--border); stroke-width:5; }
+  .ring-fg{ fill:none; stroke: var(--cyan); stroke-width:5; stroke-linecap:round; transition: stroke-dasharray .5s ease; }
+  .ring-label{
+    position:absolute; inset:0; display:flex; align-items:center; justify-content:center;
+    font-family: var(--mono); font-size:11px; color: var(--text);
+  }
+  .overall-text{ font-size:12.5px; color:var(--text-dim); line-height:1.4; }
+  .overall-text b{ color:var(--text); font-family: var(--mono); }
+
+  .tabs{ display:flex; gap:6px; padding: 16px 28px 0 28px; }
+  .tab-btn{
+    background:none; border:none; color: var(--text-faint); font-family: var(--sans);
+    font-size:14px; padding:10px 4px; cursor:pointer; border-bottom: 2px solid transparent;
+    letter-spacing:0.3px;
+  }
+  .tab-btn.active{ color: var(--text); border-bottom-color: var(--violet); }
+  .tab-btn:hover{ color: var(--text); }
+
+  .layout{ display:flex; align-items:flex-start; gap:0; padding: 20px 28px 60px 28px; }
+
+  /* ---------- Sidebar ---------- */
+  .sidebar{
+    width: 230px; flex-shrink:0; position: sticky; top: 20px;
+    display:flex; flex-direction:column; gap: 18px;
+    padding-right: 18px; border-right: 1px solid var(--border);
+    max-height: calc(100vh - 40px); overflow-y:auto;
+  }
+  .phase-group{ display:flex; flex-direction:column; gap:6px; }
+  .phase-label{
+    font-size:10.5px; text-transform:uppercase; letter-spacing:1px;
+    color: var(--text-faint); margin: 2px 0 4px 4px;
+  }
+  .week-chip{
+    display:flex; align-items:center; gap:10px;
+    background: transparent; border: 1px solid transparent; border-radius: 10px;
+    padding: 9px 10px; cursor:pointer; text-align:left; color: var(--text-dim);
+    font-size: 13.5px;
+  }
+  .week-chip:hover{ background: var(--card); }
+  .week-chip.active{ background: var(--card-2); border-color: var(--violet-dim); color: var(--text); }
+  .week-chip .wnum{
+    width:24px; height:24px; border-radius:50%; flex-shrink:0;
+    background: var(--bg-2); border:1px solid var(--border);
+    display:flex; align-items:center; justify-content:center;
+    font-family: var(--mono); font-size:11px; color: var(--text-dim);
+  }
+  .week-chip.active .wnum{ background: var(--violet); color:#0d0e22; border-color: var(--violet); }
+  .week-chip .wmini-bar{
+    flex:1; height:3px; background: var(--border); border-radius:2px; overflow:hidden;
+  }
+  .week-chip .wmini-fill{ height:100%; background: var(--cyan); }
+  .week-chip .wtitle{ display:flex; flex-direction:column; gap:3px; flex:1; min-width:0; }
+  .week-chip .wtitle span:first-child{ white-space:nowrap; overflow:hidden; text-overflow:ellipsis; }
+
+  /* ---------- Main content ---------- */
+  .main{ flex:1; min-width:0; padding-left: 26px; }
+  .week-header{ margin-bottom: 20px; }
+  .week-eyebrow{ color: var(--violet); font-size:12px; text-transform:uppercase; letter-spacing:1.2px; margin-bottom:6px; }
+  .week-header h2{ font-family: var(--serif); font-weight:400; font-size:28px; margin:0 0 8px 0; }
+  .week-progress-line{ display:flex; align-items:center; gap:10px; color: var(--text-dim); font-size:13px; }
+  .week-progress-track{ flex:1; max-width:260px; height:6px; background:var(--border); border-radius:4px; overflow:hidden; }
+  .week-progress-fill{ height:100%; background: linear-gradient(90deg, var(--violet), var(--cyan)); transition: width .4s ease; }
+
+  .days{ display:flex; flex-direction:column; gap:14px; }
+  .day-card{
+    background: var(--card); border:1px solid var(--border); border-radius: var(--radius);
+    overflow:hidden;
+  }
+  .day-head{
+    display:flex; align-items:center; gap:14px; padding: 16px 18px; cursor:pointer;
+    user-select:none;
+  }
+  .day-dial{ position:relative; width:40px; height:40px; flex-shrink:0; }
+  .day-dial svg{ transform: rotate(-90deg); }
+  .day-dial .bg{ fill:none; stroke: var(--bg-2); stroke-width:4; }
+  .day-dial .fg{ fill:none; stroke: var(--amber); stroke-width:4; stroke-linecap:round; transition: stroke-dasharray .4s ease; }
+  .day-dial .num{ position:absolute; inset:0; display:flex; align-items:center; justify-content:center; font-family:var(--mono); font-size:11px; color:var(--text-dim); }
+  .day-card.complete .day-dial .fg{ stroke: var(--cyan); }
+  .day-card.complete .day-dial .num{ color: var(--cyan); }
+
+  .day-head .day-title{ flex:1; min-width:0; }
+  .day-head .day-title .d-eyebrow{ font-size:11px; color:var(--text-faint); text-transform:uppercase; letter-spacing:0.8px; }
+  .day-head .day-title h3{ margin:2px 0 0 0; font-size:16px; font-weight:600; color:var(--text); }
+  .day-head .chevron{ color: var(--text-faint); transition: transform .25s ease; flex-shrink:0; }
+  .day-card.open .chevron{ transform: rotate(180deg); }
+
+  .day-body{ display:none; padding: 0 18px 20px 18px; border-top: 1px solid var(--border); }
+  .day-card.open .day-body{ display:block; }
+
+  .topic-list{ list-style:none; margin: 16px 0 0 0; padding:0; display:flex; flex-direction:column; gap:9px; }
+  .topic-item{ display:flex; align-items:flex-start; gap:11px; cursor:pointer; }
+  .qubit-box{
+    width:19px; height:19px; border-radius:50%; border:1.5px solid var(--violet-dim);
+    flex-shrink:0; margin-top:1px; position:relative; transition: all .2s ease;
+    background: var(--bg-2);
+  }
+  .qubit-box.checked{ background: var(--violet); border-color: var(--violet); box-shadow: 0 0 10px rgba(139,123,255,0.55); }
+  .qubit-box.checked::after{
+    content:""; position:absolute; left:5px; top:2px; width:5px; height:9px;
+    border-right:2px solid #0d0e22; border-bottom:2px solid #0d0e22; transform: rotate(40deg);
+  }
+  .topic-text{ font-size:13.5px; color:var(--text-dim); line-height:1.45; }
+  .topic-item.done .topic-text{ color: var(--text-faint); text-decoration: line-through; text-decoration-color: var(--border); }
+
+  .task-box{
+    margin-top:18px; background: var(--bg-2); border:1px solid var(--border); border-radius:10px; padding:14px 16px;
+  }
+  .task-label{ font-size:10.5px; text-transform:uppercase; letter-spacing:1px; color:var(--amber); margin-bottom:6px; }
+  .task-q{ font-size:13.5px; color: var(--text); line-height:1.5; margin-bottom:10px; }
+  .task-answer{
+    width:100%; background: var(--card); border:1px solid var(--border); border-radius:8px;
+    color: var(--text); font-family: var(--sans); font-size:13px; padding:10px 12px; resize:vertical; min-height:56px;
+  }
+  .task-answer:focus{ outline:none; border-color: var(--violet-dim); }
+  .task-saved-hint{ font-size:11px; color: var(--text-faint); margin-top:6px; height:14px; }
+
+  /* ---------- Papers tab ---------- */
+  .papers-intro{ color: var(--text-dim); font-size:14px; line-height:1.6; max-width:760px; margin-bottom: 22px; }
+  .paper-grid{ display:flex; flex-direction:column; gap:14px; }
+  .paper-card{ background: var(--card); border:1px solid var(--border); border-radius: var(--radius); overflow:hidden; }
+  .paper-head{ padding:16px 18px; cursor:pointer; display:flex; justify-content:space-between; align-items:flex-start; gap:14px; }
+  .paper-num{ font-family: var(--mono); color: var(--violet); font-size:12px; margin-bottom:4px; }
+  .paper-head h3{ margin:0; font-size:15.5px; font-weight:600; color:var(--text); line-height:1.4; }
+  .paper-meta{ font-size:12px; color:var(--text-faint); margin-top:5px; }
+  .paper-body{ display:none; padding: 4px 18px 20px 18px; border-top:1px solid var(--border); }
+  .paper-card.open .paper-body{ display:block; }
+  .paper-section-label{ font-size:10.5px; text-transform:uppercase; letter-spacing:1px; color: var(--cyan); margin: 14px 0 6px 0; }
+  .paper-section-label:first-child{ margin-top:16px; }
+  .paper-body p{ font-size:13.5px; color: var(--text-dim); line-height:1.55; margin:0; }
+  .chip-row{ display:flex; flex-wrap:wrap; gap:6px; }
+  .chip{ background: var(--bg-2); border:1px solid var(--border); border-radius:20px; padding:4px 11px; font-size:12px; color: var(--text-dim); }
+  .paper-link{ font-size:12.5px; }
+
+  @media (max-width: 820px){
+    .layout{ flex-direction:column; }
+    .sidebar{ width:100%; position:static; border-right:none; border-bottom:1px solid var(--border); padding-right:0; padding-bottom:16px; max-height:none; }
+    .main{ padding-left:0; padding-top:18px; }
+  }
+
+/* ============================================================
+   NEW: login screen, locks, banners, team panel, quiz, PWA bits
+   ============================================================ */
+
+#loginScreen{
+  position:fixed; inset:0; z-index:200; display:flex; align-items:center; justify-content:center;
+  background: radial-gradient(circle at 15% 0%, #1a1c48 0%, var(--bg) 55%);
+  padding: 20px;
+}
+.login-card{
+  width:100%; max-width:360px; background: var(--card); border:1px solid var(--border);
+  border-radius: var(--radius); padding: 28px 26px; text-align:center;
+}
+.login-card h1{ font-family:var(--serif); font-weight:400; font-size:21px; margin:0 0 4px 0; }
+.login-card p.sub{ color:var(--text-faint); font-size:12.5px; margin:0 0 20px 0; }
+.login-names{ display:flex; flex-direction:column; gap:8px; margin-bottom:16px; }
+.login-name-btn{
+  background: var(--bg-2); border:1px solid var(--border); color:var(--text); border-radius:10px;
+  padding:11px 14px; font-size:14px; cursor:pointer; text-align:left; display:flex; align-items:center; justify-content:space-between;
+}
+.login-name-btn:hover{ border-color: var(--violet-dim); }
+.login-name-btn.selected{ border-color: var(--violet); background: var(--card-2); }
+.login-name-btn .role-tag{ font-size:10px; color:var(--text-faint); text-transform:uppercase; letter-spacing:0.5px; }
+.login-pass-row{ display:none; flex-direction:column; gap:10px; margin-top:6px; }
+.login-pass-row.show{ display:flex; }
+.login-pass-row input{
+  background: var(--bg-2); border:1px solid var(--border); border-radius:8px; color:var(--text);
+  padding:11px 12px; font-size:14px; font-family:var(--mono);
+}
+.login-pass-row input:focus{ outline:none; border-color:var(--violet-dim); }
+.login-btn{
+  background: linear-gradient(90deg, var(--violet), var(--cyan)); border:none; color:#0d0e22;
+  font-weight:600; font-size:14px; padding:11px; border-radius:8px; cursor:pointer;
+}
+.login-error{ color: var(--danger); font-size:12.5px; margin-top:8px; min-height:16px; }
+.login-note{ color:var(--text-faint); font-size:11px; margin-top:16px; line-height:1.5; }
+
+/* top bar identity + logout */
+.who-am-i{ display:flex; align-items:center; gap:10px; font-size:12.5px; color:var(--text-dim); }
+.who-am-i .avatar{
+  width:26px; height:26px; border-radius:50%; background:var(--violet-dim); color:#0d0e22;
+  display:flex; align-items:center; justify-content:center; font-size:11px; font-weight:700; font-family:var(--mono);
+}
+.logout-btn{ background:none; border:1px solid var(--border); color:var(--text-faint); border-radius:6px; padding:4px 9px; font-size:11px; cursor:pointer; }
+.logout-btn:hover{ color:var(--text); border-color:var(--violet-dim); }
+
+/* connection status */
+.conn-badge{ font-size:10.5px; padding:3px 8px; border-radius:20px; border:1px solid var(--border); color:var(--text-faint); }
+.conn-badge.online{ color: var(--cyan); border-color: var(--cyan); }
+.conn-badge.offline{ color: var(--amber); border-color: var(--amber); }
+
+/* tabs now 4-5 wide, allow wrap */
+.tabs{ flex-wrap:wrap; }
+
+/* ---- Today panel ---- */
+.today-hero{
+  background: var(--card); border:1px solid var(--border); border-radius: var(--radius);
+  padding: 22px 24px; margin-bottom:20px;
+}
+.today-hero .eyebrow{ color:var(--violet); font-size:12px; text-transform:uppercase; letter-spacing:1.2px; margin-bottom:6px; }
+.today-hero h2{ font-family:var(--serif); font-weight:400; font-size:24px; margin:0 0 10px 0; }
+.today-stats{ display:flex; flex-wrap:wrap; gap:22px; margin-top:16px; }
+.today-stat{ min-width:110px; }
+.today-stat .val{ font-family:var(--mono); font-size:22px; color:var(--text); }
+.today-stat .lbl{ font-size:11px; color:var(--text-faint); text-transform:uppercase; letter-spacing:0.5px; margin-top:2px; }
+.today-stat.warn .val{ color: var(--amber); }
+.today-stat.good .val{ color: var(--cyan); }
+.today-stat.bad .val{ color: var(--danger); }
+
+.reminder-banner{
+  display:flex; align-items:center; gap:12px; background: rgba(255,180,84,0.1);
+  border:1px solid var(--amber); border-radius:10px; padding:12px 16px; margin-bottom:18px; font-size:13px; color:var(--text);
+}
+.reminder-banner .countdown{ font-family:var(--mono); color:var(--amber); margin-left:auto; white-space:nowrap; }
+.appreciate-banner{
+  display:flex; align-items:center; gap:12px; background: rgba(79,214,196,0.1);
+  border:1px solid var(--cyan); border-radius:10px; padding:12px 16px; margin-bottom:18px; font-size:13px; color:var(--text);
+}
+.notif-btn{
+  background: var(--bg-2); border:1px solid var(--border); color:var(--text-dim); border-radius:8px;
+  padding:8px 12px; font-size:12px; cursor:pointer; margin-top:6px;
+}
+.notif-btn:hover{ border-color:var(--violet-dim); color:var(--text); }
+
+/* ---- Locking ---- */
+.week-chip.locked{ opacity:0.45; cursor:not-allowed; pointer-events:none; }
+.week-chip .lock-ic, .day-card .lock-ic{ font-size:12px; margin-left:4px; }
+.day-card.locked .day-head{ cursor:not-allowed; opacity:0.5; }
+.day-card.locked .day-body{ display:none !important; }
+.day-card.locked .day-dial .num{ font-size:14px; }
+
+.mark-complete-row{ margin-top:16px; display:flex; align-items:center; gap:12px; flex-wrap:wrap; }
+.mark-complete-btn{
+  background: linear-gradient(90deg, var(--violet), var(--cyan)); border:none; color:#0d0e22;
+  font-weight:600; font-size:13px; padding:10px 16px; border-radius:8px; cursor:pointer;
+}
+.mark-complete-btn:disabled{ background:var(--border); color:var(--text-faint); cursor:not-allowed; }
+.mark-complete-hint{ font-size:11.5px; color:var(--text-faint); }
+.day-complete-badge{ font-size:11.5px; color:var(--cyan); display:flex; align-items:center; gap:6px; }
+
+/* ---- Recall questions ---- */
+.quiz-box{ margin-top:16px; background: var(--bg-2); border:1px solid var(--violet-dim); border-radius:10px; padding:14px 16px; }
+.quiz-box.locked-quiz{ opacity:0.4; }
+.quiz-label{ font-size:10.5px; text-transform:uppercase; letter-spacing:1px; color:var(--violet); margin-bottom:8px; }
+.quiz-q{ font-size:13px; color:var(--text); margin: 10px 0 6px 0; line-height:1.5; }
+.quiz-q b{ color:var(--violet); font-family:var(--mono); font-size:12px; margin-right:4px; }
+.quiz-locked-msg{ font-size:12.5px; color:var(--text-faint); font-style:italic; }
+
+/* ---- Weekly quiz ---- */
+.week-quiz-card{ background:var(--card); border:1px solid var(--amber); border-radius:var(--radius); padding:18px 20px; margin-top:16px; }
+.week-quiz-card h4{ margin:0 0 10px 0; font-size:14px; color:var(--amber); }
+
+/* ---- Team Progress panel ---- */
+.team-grid{ display:flex; flex-direction:column; gap:14px; margin-bottom:24px; }
+.team-card{ background:var(--card); border:1px solid var(--border); border-radius:var(--radius); padding:16px 18px; display:flex; align-items:center; gap:16px; flex-wrap:wrap; }
+.team-card .t-avatar{ width:42px; height:42px; border-radius:50%; background:var(--violet-dim); color:#0d0e22; display:flex; align-items:center; justify-content:center; font-weight:700; font-family:var(--mono); flex-shrink:0; }
+.team-card .t-name{ font-size:14.5px; font-weight:600; color:var(--text); }
+.team-card .t-sub{ font-size:12px; color:var(--text-faint); margin-top:2px; }
+.team-card .t-status{ margin-left:auto; display:flex; gap:18px; flex-wrap:wrap; }
+.t-status .t-stat{ text-align:center; min-width:64px; }
+.t-status .t-stat .v{ font-family:var(--mono); font-size:16px; color:var(--text); }
+.t-status .t-stat .l{ font-size:10px; color:var(--text-faint); text-transform:uppercase; }
+.pill{ font-size:11px; padding:3px 10px; border-radius:20px; border:1px solid var(--border); }
+.pill.done{ color:var(--cyan); border-color:var(--cyan); }
+.pill.pending{ color:var(--amber); border-color:var(--amber); }
+
+.feed-title{ font-size:13px; text-transform:uppercase; letter-spacing:1px; color:var(--text-faint); margin: 8px 0 12px 0; }
+.feed-list{ display:flex; flex-direction:column; gap:10px; }
+.feed-item{ background:var(--card); border:1px solid var(--border); border-radius:10px; padding:11px 14px; font-size:13px; color:var(--text-dim); display:flex; align-items:baseline; gap:10px; }
+.feed-item .fi-time{ font-size:10.5px; color:var(--text-faint); margin-left:auto; white-space:nowrap; font-family:var(--mono); }
+.feed-item.milestone{ border-color:var(--cyan); }
+.feed-item.miss{ border-color:var(--amber); }
+.feed-empty{ color:var(--text-faint); font-size:13px; }
+
+/* toast */
+#toastHost{ position:fixed; bottom:18px; right:18px; z-index:300; display:flex; flex-direction:column; gap:8px; }
+.toast{ background:var(--card-2); border:1px solid var(--violet-dim); border-radius:10px; padding:12px 16px; font-size:13px; color:var(--text); max-width:300px; box-shadow:0 6px 24px rgba(0,0,0,0.4); }
+
+@media (max-width: 560px){
+  .team-card{ flex-direction:column; align-items:flex-start; }
+  .t-status{ margin-left:0; }
+}
+
+/* ---- global reminder strip (shows on every tab) + notif hint ---- */
+#globalReminderStrip:empty{ display:none; }
+.global-strip{
+  text-align:center; font-size:12.5px; padding:8px 14px; color:#10112a; font-weight:600;
+  background: var(--amber);
+}
+.global-strip.mid{ background: #ff9d4d; }
+.global-strip.high{ background: var(--danger); color:#fff; }
+.notif-hint{ font-size:11.5px; color:var(--text-faint); margin-top:6px; max-width:520px; line-height:1.5; }
+
+</style>
+</head>
+<body>
+
+<div id="loginScreen">
+  <div class="login-card">
+    <h1>QFNN-FFD Research Lab</h1>
+    <p class="sub">Pick your name to continue</p>
+    <div class="login-names" id="loginNames"></div>
+    <div class="login-pass-row" id="loginPassRow">
+      <input type="password" id="loginPassInput" placeholder="Password" autocomplete="off">
+      <button class="login-btn" id="loginSubmitBtn">Enter</button>
+    </div>
+    <div class="login-error" id="loginError"></div>
+    <div class="login-note">This is a simple team gate, not real account security — don't reuse a sensitive password here.</div>
+  </div>
+</div>
+
+<div id="appRoot" style="display:none;">
+
+  <div class="topbar">
+    <div class="brand">
+      <div class="brand-mark"></div>
+      <div>
+        <h1>QFNN-FFD Research Lab</h1>
+        <p>12-week tutor tracker</p>
+      </div>
+    </div>
+    <div style="display:flex; align-items:center; gap:16px; flex-wrap:wrap;">
+      <span class="conn-badge" id="connBadge">checking…</span>
+      <div class="who-am-i">
+        <div class="avatar" id="whoAvatar">–</div>
+        <span id="whoName">–</span>
+        <button class="logout-btn" id="logoutBtn">Switch user</button>
+      </div>
+      <div class="overall-progress">
+        <div class="overall-text">
+          Overall progress<br>
+          <b id="overallCount">0 / 0</b> topics
+        </div>
+        <div class="ring">
+          <svg width="56" height="56" viewBox="0 0 56 56">
+            <circle class="ring-bg" cx="28" cy="28" r="24"></circle>
+            <circle class="ring-fg" id="ringFg" cx="28" cy="28" r="24" stroke-dasharray="0 999"></circle>
+          </svg>
+          <div class="ring-label" id="ringLabel">0%</div>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <div id="globalReminderStrip"></div>
+
+  <div class="tabs">
+    <button class="tab-btn active" data-tab="today">Today</button>
+    <button class="tab-btn" data-tab="roadmap">Roadmap</button>
+    <button class="tab-btn" data-tab="papers">Literature (5 Papers)</button>
+    <button class="tab-btn" data-tab="team">Team Progress</button>
+  </div>
+
+  <div class="layout" id="layoutRoadmap">
+    <div class="sidebar" id="sidebar"></div>
+    <div class="main" id="mainRoadmap" style="display:none;"></div>
+  </div>
+  <div class="main" id="mainToday" style="padding: 20px 28px 60px 28px;"></div>
+  <div class="main" id="mainPapers" style="display:none; padding: 20px 28px 60px 28px;"></div>
+  <div class="main" id="mainTeam" style="display:none; padding: 20px 28px 60px 28px;"></div>
+
+</div>
+
+<div id="toastHost"></div>
+
+<!-- Firebase (compat build, simplest for a plain script setup) -->
+
+<script>
+/* ============================================================
+   CONFIG.js — edit this file to set up your team + your database.
+   Nothing in this file is a secret you need to hide. Firebase's
+   "config" object below is meant to be public (it just tells the
+   browser which project to talk to — actual security is enforced
+   by the Firestore Rules you set in the Firebase console, see
+   README.md).
+   ============================================================ */
+
+/* ---------- 1. YOUR FIREBASE PROJECT ----------
+   Go to https://console.firebase.google.com -> Create project (free)
+   -> Build -> Firestore Database -> Create database (start in
+   "production mode", pick any region) -> then go to
+   Project settings (gear icon) -> General -> "Your apps" -> Web app (</>)
+   -> copy the firebaseConfig object it gives you and paste the
+   VALUES below (keys must stay the same).
+   Until you do this, the app runs in LOCAL-ONLY demo mode (data
+   only saved on this one device/browser — the exact problem you
+   were trying to fix), so please do this step first.
+------------------------------------------------------------- */
+const FIREBASE_CONFIG = {
+  apiKey: "PASTE_YOUR_API_KEY_HERE",
+  authDomain: "PASTE_YOUR_PROJECT.firebaseapp.com",
+  projectId: "PASTE_YOUR_PROJECT_ID",
+  storageBucket: "PASTE_YOUR_PROJECT.appspot.com",
+  messagingSenderId: "PASTE_YOUR_SENDER_ID",
+  appId: "PASTE_YOUR_APP_ID"
+};
+
+/* ---------- 2. TEAM MEMBERS ----------
+   role: "student" tracks daily roadmap progress.
+   role: "admin"   is the teacher — same app, same permissions,
+   no extra powers or hidden controls, just labeled differently
+   in the Team Progress feed. The password below is only a simple
+   local gate (not real security — anyone who views the page
+   source can see it). Good enough to stop random people from
+   picking someone else's name, not meant to stop a determined
+   person. See README for a stronger option if you ever need one.
+------------------------------------------------------------- */
+const USERS = [
+  { id: "nissi",    name: "Nissi Grace", password: "24B91A6112",  role: "student" },
+  { id: "lakshmi",  name: "Naga Lakshmi", password: "24B91A61023", role: "student" },
+  { id: "poornima", name: "Poornima",    password: "24B91A6115",  role: "student" },
+  { id: "naresh",   name: "Naresh",      password: "1234",        role: "admin"   }
+];
+
+/* ---------- 3. DEADLINE / SCHEDULE SETTINGS ---------- */
+const SCHEDULE_CONFIG = {
+  // First calendar day of the program for everyone. Change this to
+  // whenever your team actually starts using the tracker for real.
+  programStartDate: "2026-07-24", // YYYY-MM-DD
+
+  totalWorkDays: 84,   // 12 weeks x 7 days
+  bufferDays: 5,
+  get totalDeadlineDays(){ return this.totalWorkDays + this.bufferDays; } // 89
+};
+
+window.FIREBASE_CONFIG = FIREBASE_CONFIG;
+window.USERS = USERS;
+window.SCHEDULE_CONFIG = SCHEDULE_CONFIG;
+
+</script>
+<script>
+const DATA = {"weeks": [{"num": 1, "phase": "Phase 1: Foundations", "title": "Quantum Computing Foundations", "days": [{"title": "Quantum Computing Basics", "topics": ["Quantum computing motivation - enduku classical computers ki alternative ga chustunnaru", "Classical bit (0 or 1) vs Qubit (0 and 1 superposition)", "Qubit notation: |psi> = alpha|0> + beta|1>, probability rule |alpha|^2+|beta|^2=1", "Honest limitation: quantum advantage is still an open research question"], "task": "Oka qubit ki alpha=1, beta=0 unte, measure chesthe em vastundo cheppandi (probability formula vadi)."}, {"title": "Qubit State Math + Bloch Sphere", "topics": ["Dirac (bra-ket) notation: |0>, |1>, |psi>", "Qubit as 2D complex vector: |0>=[1,0], |1>=[0,1]", "Superposition states |+> and |->", "Bloch sphere - qubit state ni sphere meeda point la visualize cheyadam"], "task": "|+> state Bloch sphere meeda ekkada point chestundo, equator meeda enduku untundo cheppandi."}, {"title": "Single-Qubit Gates", "topics": ["Pauli gates X, Y, Z - matrices and effect", "Hadamard gate (H) - superposition create cheyadam", "Rotation gates RX(theta), RY(theta), RZ(theta) - trainable gates", "Gate = matrix multiplication with state vector"], "task": "RX(theta) gate |0> meeda apply chesthe theta=0 mariyu theta=pi ki em avutundo cheppandi."}, {"title": "Multi-Qubit Systems + Entanglement", "topics": ["Multi-qubit state space - 2 qubits ki 4 combinations", "Tensor product - rendu qubit states combine cheyadam", "CNOT gate - control and target qubit", "Entanglement - Bell states (H + CNOT)"], "task": "H gate qubit-0 meeda, tarvata CNOT(0,1) apply chesthe em Bell state vastundo cheppandi."}, {"title": "Measurement, Probability, Expectation Values", "topics": ["Measurement postulate - superposition collapse avvadam", "Probability of outcome = |amplitude|^2", "Expectation value - qml.expval(PauliZ) ante enti", "Shots vs exact statevector simulation"], "task": "|+> state lo PauliZ measurement +1 or -1 ravadaniki probability enta ani cheppandi."}, {"title": "Data Encoding (Classical to Quantum)", "topics": ["Enduku encoding kavali - classical features ni circuit lo pettadam", "Angle encoding - feature value = rotation angle", "Amplitude encoding - feature values = qubit amplitudes", "Qubits needed: angle encoding vs amplitude encoding"], "task": "4 features unte, angle encoding ki enni qubits, amplitude encoding ki approx enni qubits kavalo cheppandi."}, {"title": "Variational Quantum Circuits (VQC) = QNN + Mini Project", "topics": ["VQC structure: Encoding layer -> Trainable (ansatz) layer -> Measurement", "Ansatz - repeated trainable + entangling gates pattern", "Cost function, gradient descent, parameter-shift rule (conceptual)", "Barren plateaus - deep circuit training difficulty (limitation)", "Mini project: chinna 4-point dataset meeda full QNN train cheyadam"], "task": "'Variational Quantum Circuit ela pani chestundi' ani 5 sentences (Telugu+English) lo sొంత మాటల్లో rాయండి."}]}, {"num": 2, "phase": "Phase 1: Foundations", "title": "Federated Learning + Graph Neural Networks Basics", "days": [{"title": "What is Federated Learning", "topics": ["Privacy problem - banks raw data share cheyalేరు enduku", "FL idea - local training + share weights matrame, data kaadu", "Client-server architecture in FL", "Real-world FL examples (keyboard prediction, healthcare)"], "task": "FL lo 'client' mariyu 'server' pాత్రలు (roles) enti ani meeru cheppandi."}, {"title": "Federated Averaging (FedAvg) Algorithm", "topics": ["Communication rounds - train, send, aggregate, repeat", "Weight averaging math - simple average vs weighted average", "Convergence idea - multiple rounds tarvata global model improve avvadam", "FedAvg pseudocode walkthrough"], "task": "3 clients ki weights [0.2, 0.4, 0.6] unte, simple average enta vastundo calculate cheyandi."}, {"title": "FL Challenges", "topics": ["Non-IID data - prathi bank data different distribution lo undadam", "Privacy attacks - model inversion, membership inference (conceptual)", "Differential privacy basics - noise add cheyadam privacy kosam", "Communication cost / bandwidth challenges"], "task": "Non-IID data ante enti, mana fraud detection context lo idi ela problem avuthundo oka example ivvandi."}, {"title": "Graph Theory Basics", "topics": ["Graph = Nodes + Edges", "Adjacency matrix - graph ni matrix la represent cheyadam", "Directed vs undirected graphs (transactions directed avuthai)", "Transaction graph example: accounts=nodes, transactions=edges"], "task": "3 accounts (A,B,C) madhya A->B, B->C transactions unte, chinna adjacency matrix rాయండి."}, {"title": "Graph Neural Networks Basics", "topics": ["Message passing - node tana neighbors nunchi information collect cheyadam", "Aggregation - neighbor messages ni combine cheyadam (sum/mean/max)", "Node embedding - prathi node ki oka vector representation", "Why GNNs help fraud detection - relational patterns capture cheyadam"], "task": "Message passing lo oka node tana 3 neighbors nunchi em 'collect' chestundo cheppandi (conceptual ga)."}, {"title": "GNN Architectures Overview", "topics": ["GCN (Graph Convolutional Network) - basic idea", "GraphSAGE - sampling based aggregation", "GAT (Graph Attention Network) - attention weights on neighbors", "Ivi quantum version (QGNN) tho ela differ avutayo (encoding + circuit)"], "task": "GCN mariyu GAT madhya main difference enti ani oka sentence lo cheppandi."}, {"title": "Mini Project: Classical GNN + Tie Together FL+GNN Idea", "topics": ["Chinna toy graph (5-6 nodes) meeda classical GNN (PyTorch Geometric) run cheyadam", "Node classification output chudadam (fraud/non-fraud label)", "FL + GNN combine chesthe architecture ela untundo sketch cheyadam", "Week 1 + Week 2 concepts anni connect chesi review cheyadam"], "task": "FL + GNN kalipithe mana QFGNN-FFD architecture ela untundo, 4-5 lines lo sొంత మాటల్లో sketch cheyandi."}]}, {"num": 3, "phase": "Phase 2: Literature + Design", "title": "Deep Literature Dive", "days": [{"title": "Re-read QFNN-FFD Paper in Full Detail", "topics": ["Architecture diagram (Fig 2) - prathi block explain cheyadam", "Dual-phase training model - exact steps", "Noise models used (6 types) - prathi one enti", "Evaluation metrics used"], "task": "QFNN-FFD Figure 2 lo unna 5 main steps ni order lo rాయండి."}, {"title": "Re-read QGNN Paper in Detail", "topics": ["Graph construction method - nodes/edges ela define chesaru", "Quantum circuit design for graph data", "Comparison against classical GNN baseline", "Results interpretation"], "task": "QGNN paper lo 'node' ni em ga define chesaro (account? transaction?) cheppandi."}, {"title": "Read Remaining 3 Papers in Detail", "topics": ["Kyriienko unsupervised QML paper - kernel method details", "Comparative QML study - 4 models comparison details", "QADQN paper - quantum attention + RL idea", "Note similarities/differences across all 5 papers"], "task": "5 papers lo, mee prakaram strongest paper edi ani, oka reason tho cheppandi."}, {"title": "Identify Precise Novelty Gap", "topics": ["Gap: FL + Graph structure combine cheyakapovadam", "Gap: security of aggregation step", "Gap: real hardware testing", "Write draft 'problem statement' paragraph (own words)"], "task": "Mana paper 'novelty statement' ni 2-3 sentences lo sొంత మాటల్లో rాయండి."}, {"title": "PennyLane Advanced Features", "topics": ["Templates - qml.templates (StronglyEntanglingLayers, etc.)", "Embedding layers - AngleEmbedding, AmplitudeEmbedding", "qml.qnn.TorchLayer - PennyLane circuit ni PyTorch layer la use cheyadam", "Batching quantum circuits for training"], "task": "qml.templates.AngleEmbedding ni ela use chestharo, oka line code (conceptual) rాయండి."}, {"title": "PyTorch Geometric / DGL Basics", "topics": ["Graph data format in PyTorch Geometric (Data object)", "GCNConv, SAGEConv layers basics", "Building a simple GNN model class", "Connecting quantum circuit output with classical GNN layers"], "task": "PyTorch Geometric Data object lo em em store chestharo (edge_index, x, y) cheppandi."}, {"title": "Draft Related Work Section", "topics": ["Paraphrase (own words) - summary of all 5 papers", "Group papers logically (FL-based, graph-based, kernel-based)", "Highlight the gap our paper addresses", "No copy-paste - genuine rewriting check"], "task": "Related work section ki oka opening sentence (own words) rాయండి."}]}, {"num": 4, "phase": "Phase 2: Literature + Design", "title": "Architecture Design", "days": [{"title": "Overall System Diagram", "topics": ["Draw full QFGNN-FFD pipeline: clients -> local graph -> QGNN -> server aggregation", "Define inputs and outputs at each stage", "Number of clients, qubits per client - initial decision", "Compare diagram against QFNN-FFD Fig 2 for consistency"], "task": "Mana architecture diagram lo unna 4 main blocks ni list cheyandi."}, {"title": "Local Client-Side Quantum Graph Circuit Design", "topics": ["Encoding layer design - which features, how many qubits", "Quantum message-passing layer design (entangling gates between connected nodes)", "Trainable ansatz layers count decision", "Measurement strategy - per-node or per-graph output"], "task": "Local circuit lo encoding layer tarvata em vastundo (order) cheppandi."}, {"title": "Federated Aggregation Strategy Design", "topics": ["FedAvg vs weighted FedAvg decision for our setup", "Communication rounds count (initial estimate)", "Handling non-IID transaction graphs across clients", "Optional: secure aggregation idea (address a literature gap)"], "task": "Manam FedAvg vaadali leda weighted-FedAvg vaadali - reason tho decide cheyandi."}, {"title": "Noise-Robustness Testing Plan", "topics": ["Which noise models to test (from Qiskit) - reuse QFNN-FFD's 6 models", "Noise levels to sweep (low/medium/high)", "Metrics to track under noise", "Expected outcome / hypothesis"], "task": "Noise robustness test ki hypothesis (mana model em cheyagalado) oka sentence lo cheppandi."}, {"title": "Evaluation Metrics & Baselines", "topics": ["Metrics: Accuracy, Precision, Recall, F1, MSE", "Baseline 1: Classical GNN (no FL, no quantum)", "Baseline 2: QFNN-FFD (no graph)", "Baseline 3: Classical Federated GNN (no quantum)"], "task": "Mee prakaram mana model ni ఏ baseline తో compare cheయడం most important ani cheppandi (reason తో)."}, {"title": "Methodology Section Draft (Math Notation)", "topics": ["Write formal notation for local training step", "Write formal notation for aggregation step", "Write formal notation for quantum circuit (encoding + ansatz + measurement)", "Review notation consistency"], "task": "Federated averaging formula ni notation తో rాయండి (weights ఎలా average avutayo)."}, {"title": "Architecture Review Session", "topics": ["Full walkthrough of the design end-to-end", "Identify any missing pieces or unclear steps", "Finalize design decisions before implementation starts", "Checklist: is every design choice justified with a reason?"], "task": "Architecture design lo meeku inka clear ga లేని oka part enti ani cheppandi - discuss cheddam."}]}, {"num": 5, "phase": "Phase 3: Implementation", "title": "Data & Environment Setup", "days": [{"title": "Environment Setup", "topics": ["Install PennyLane, PyTorch, PyTorch Geometric, Qiskit", "Set up Google Colab / local environment", "Verify GPU availability (if needed)", "Test run: simple circuit + simple GNN both working"], "task": "Environment setup lo em em install chesaro list cheyandi, ఏదైనా error వస్తే cheppandi."}, {"title": "Download & Explore IEEE-CIS Dataset", "topics": ["Download from Kaggle", "Explore columns, fraud ratio, missing values", "Understand transaction and identity files", "Basic statistics - dataset shape, class imbalance"], "task": "Dataset lo fraud ratio enta undo (%) cheppandi."}, {"title": "Preprocess Data", "topics": ["Handle missing values", "Feature selection - top important features choose cheyadam", "PCA / dimensionality reduction to match qubit count", "Normalize/scale features (0 to pi range for angle encoding)"], "task": "Feature values ni angle encoding kosam enduku 0-pi range ki scale cheyalo cheppandi."}, {"title": "Build Transaction Graph Structure", "topics": ["Define nodes (accounts/cards) and edges (transactions) from data", "Build adjacency structure / edge_index for PyTorch Geometric", "Handle large graph size (subsample if needed)", "Visualize a small sample graph"], "task": "Real dataset lo 'node' ni em ga define cheయాలో (account ID? card ID?) decide cheయండి."}, {"title": "Federated Data Partitioning", "topics": ["Split graph/data across simulated clients (e.g. 3-10 clients)", "Decide non-IID vs IID split strategy", "Ensure each client has both fraud and non-fraud examples", "Verify partition sizes and balance"], "task": "Manam entha mంది (clients) ni simulate cheయాలో decide cheyandi (3? 5? 10?) reason తో."}, {"title": "Data Encoding Pipeline Implementation", "topics": ["Implement angle/amplitude encoding function in PennyLane", "Test encoding on a few sample transactions", "Verify output qubit states make sense", "Connect encoding output to circuit input"], "task": "Encoding pipeline test chesinapudu, sample transaction ki output em vachindo note cheయండి."}, {"title": "End-to-End Data Pipeline Validation", "topics": ["Run raw data -> preprocessing -> graph -> partition -> encoding, full chain", "Check for bugs at each step", "Document the pipeline", "Checkpoint: data ready for model implementation"], "task": "Pipeline lo ఏదైనా bug కనిపిస్తే cheppandi, mనం fix cheద్దాం."}]}, {"num": 6, "phase": "Phase 3: Implementation", "title": "Model Implementation", "days": [{"title": "Implement Local Quantum Graph Circuit", "topics": ["Code the encoding layer (PennyLane)", "Code the quantum message-passing / entangling layer", "Code the trainable ansatz layers", "Test circuit on single client's data"], "task": "Local circuit run chesinapudu output shape em vachindo cheppandi."}, {"title": "Quantum Message-Passing Layer Details", "topics": ["Map graph edges to entangling gates between corresponding qubits", "Handle variable graph sizes (padding / fixed qubit budget)", "Test with a small toy graph before full data", "Debug entanglement pattern correctness"], "task": "Graph edges ni entangling gates ga map chేసేటప్పుడు ఏదైనా issue vaste cheppandi."}, {"title": "Classical Wrapper / Training Loop", "topics": ["Wrap quantum circuit as a PyTorch layer (TorchLayer)", "Define loss function (binary cross-entropy for fraud/non-fraud)", "Set up optimizer (Adam)", "Write training loop for a single client"], "task": "Single client training loop run chesinapudu, loss decrease avutunda cheppandi."}, {"title": "Federated Averaging Server Logic", "topics": ["Implement server-side weight collection from clients", "Implement FedAvg (or weighted) aggregation function", "Implement weight distribution back to clients", "Test aggregation with dummy weights first"], "task": "FedAvg function test chesinapudu, aggregated weights correct ga vachaya cheppandi."}, {"title": "Communication Rounds Simulation", "topics": ["Loop: local train -> send weights -> aggregate -> broadcast -> repeat", "Track global model performance per round", "Decide number of rounds (start small, e.g. 10)", "Log metrics per round"], "task": "10 rounds tarvata global model accuracy ela change avutundo (trend) cheppandi."}, {"title": "Noise Injection Module", "topics": ["Add Qiskit noise models to the quantum circuit", "Test each of the 6 noise types individually", "Compare noiseless vs noisy performance", "Log noise-robustness results"], "task": "Ee 6 noise models lo, edi most damaging ga anipinchindo cheppandi."}, {"title": "End-to-End Test Run", "topics": ["Run full pipeline on small data subset (e.g. 500 rows)", "Verify no crashes, reasonable output", "Time the run (estimate for full-scale experiments)", "Fix any remaining bugs"], "task": "Small subset run chesinapudu total time enta pattindo cheppandi (full-scale ki estimate cheyadaniki)."}]}, {"num": 7, "phase": "Phase 3: Implementation", "title": "Baselines & Refinement", "days": [{"title": "Implement Classical GNN Baseline", "topics": ["Build classical GCN/GraphSAGE model (no quantum, no FL)", "Train on same data for fair comparison", "Record metrics", "Verify it's a fair, well-tuned baseline"], "task": "Classical GNN baseline accuracy enta vachindo cheppandi."}, {"title": "Implement Classical Federated Learning Baseline", "topics": ["Classical NN + FedAvg (no quantum, no graph)", "Same client split as our quantum model", "Record metrics", "Compare training time vs quantum version"], "task": "Classical FL baseline vs quantum version - training time lo difference enta undo cheppandi."}, {"title": "Implement QFNN-FFD (Non-Graph) Baseline", "topics": ["Reproduce base QFNN-FFD (quantum + FL, no graph) as closely as possible", "This isolates the exact contribution of adding graph structure", "Record metrics", "Document any deviations from the original paper's setup"], "task": "QFNN-FFD baseline (graph lేకుండా) vs mana full model - em difference expect chestunnaro cheppandi."}, {"title": "Hyperparameter Tuning Setup", "topics": ["Identify key hyperparameters (learning rate, number of layers, number of clients, rounds)", "Set up a small grid/random search", "Decide compute budget for tuning", "Track experiments (simple spreadsheet or W&B)"], "task": "ఏ 3 hyperparameters ni tune cheయాలో decide cheయండి (priority order తో)."}, {"title": "Fix Bugs / Optimize Training Speed", "topics": ["Profile code to find slow parts (usually quantum circuit simulation)", "Reduce qubit count or batch size if too slow", "Cache/reuse computations where possible", "Re-verify correctness after optimization"], "task": "Code lో slowest part edi ani identify chేసారో cheppandi."}, {"title": "Code Review & Documentation", "topics": ["Add comments explaining every non-obvious line", "Organize code into clean modules/files", "Write a README describing how to run everything", "Self-review: can you explain every function's purpose?"], "task": "Code lో meeku ఇంకా పూర్తిగా అర్థం కాని ఒక function ఉంటే cheppandi - కలిసి వెళదాం."}, {"title": "Checkpoint: All Models Running Successfully", "topics": ["Confirm all 4 models (ours + 3 baselines) run end-to-end without errors", "Confirm metrics are being logged correctly", "Freeze the codebase before full experiments", "Back up code and intermediate results"], "task": "అన్ని 4 models run అవుతున్నాయా అని confirm చేసి, ఏదైనా pending issue ఉంటే cheppandi."}]}, {"num": 8, "phase": "Phase 4: Experiments", "title": "Experiments - Round 1", "days": [{"title": "Main Experiment: Full Training Run", "topics": ["Run QFGNN-FFD on the full prepared dataset", "Monitor training curves (loss, accuracy per round)", "Save all logs and model checkpoints", "Note any anomalies during training"], "task": "Main experiment final accuracy/F1 score enta vachayo record cheయండి."}, {"title": "Run Baseline Comparisons", "topics": ["Run all 3 baselines under identical conditions", "Same data splits, same number of rounds", "Save all logs and results", "Prepare a comparison table"], "task": "Comparison table lo మన model ఏ baseline కంటే ఎంత better ga undo cheppandi."}, {"title": "Collect Core Metrics", "topics": ["Accuracy, Precision, Recall, F1 for all models", "Confusion matrix analysis", "Class-wise performance (fraud vs non-fraud)", "Statistical summary table"], "task": "Fraud class F1-score anni models లో ఏది highest ga undo cheppandi."}, {"title": "Noise Robustness Experiments", "topics": ["Run under all 6 noise models at a fixed noise level", "Compare degradation across noise types", "Compare our model's noise-robustness vs QFNN-FFD baseline", "Plot accuracy vs noise level"], "task": "Noise కింద మన model ఎంత % accuracy తగ్గిందో cheppandi."}, {"title": "Ablation: Without Graph Structure", "topics": ["Remove the graph/message-passing component", "Retrain and compare against full model", "Quantify the contribution of graph structure", "Document findings"], "task": "Graph structure తీసేస్తే accuracy ఎంత తగ్గిందో (or పెరిగిందో) cheppandi."}, {"title": "Ablation: Without Federated Learning", "topics": ["Train a centralized (non-federated) version of our model", "Compare against the federated version", "Quantify the privacy-vs-performance tradeoff", "Document findings"], "task": "Centralized vs Federated version మధ్య performance gap enta undo cheppandi."}, {"title": "Analyze Round-1 Results", "topics": ["Review all results together", "Identify unexpected results or failures", "List issues to fix before Round 2", "Decide if any experiments need to be rerun"], "task": "Round 1 results లో అత్యంత ఆసక్తికరమైన (surprising) finding ఏమిటో cheppandi."}]}, {"num": 9, "phase": "Phase 4: Experiments", "title": "Experiments - Round 2 (Refinement)", "days": [{"title": "Address Round-1 Issues", "topics": ["Fix any bugs or unexpected results found", "Re-tune hyperparameters if needed", "Re-run any inconclusive experiments", "Verify fixes with a quick sanity check"], "task": "Round 1 nunchi fix chేసిన అత్యంత important issue ఏమిటో cheppandi."}, {"title": "Qubit Count Sensitivity Experiments", "topics": ["Test model with different qubit counts (e.g. 4, 6, 8, 12)", "Track performance vs qubit count", "Track simulation time vs qubit count", "Find the practical sweet spot"], "task": "ఏ qubit count daggara best performance/time tradeoff dొరికిందో cheppandi."}, {"title": "Client Count Sensitivity Experiments", "topics": ["Test with different numbers of clients (e.g. 3, 5, 10)", "Track performance vs client count", "Track communication rounds needed for convergence", "Document findings"], "task": "Clients సంఖ్య పెరిగే కొద్దీ performance ఎలా మారిందో cheppandi."}, {"title": "Statistical Significance Checks", "topics": ["Run each key experiment with multiple random seeds (e.g. 3-5 runs)", "Compute mean and standard deviation of metrics", "Check if improvements are statistically meaningful", "Document variance across runs"], "task": "మన model results run-to-run ఎంత vary అవుతున్నాయో (std dev) cheppandi."}, {"title": "Generate All Plots and Tables", "topics": ["Training curves (loss/accuracy vs rounds)", "Bar charts comparing all models", "Noise-robustness plots", "Ablation comparison tables"], "task": "అత్యంత important plot ఏదో (paper కి) select చేసి cheppandi, reason తో."}, {"title": "Compare Against Literature Benchmarks", "topics": ["Compare our numbers against QFNN-FFD paper's reported numbers", "Compare against QGNN paper's reported numbers", "Note any differences in dataset/setup that explain gaps", "Be honest about where we do better/worse and why"], "task": "మన model, literature papers కంటే ఏ metric లో better గా undo cheppandi."}, {"title": "Finalize Results Section Data", "topics": ["Compile final numbers into clean tables", "Double-check all numbers for consistency", "Freeze results before writing begins", "Back up all experiment logs and code"], "task": "Final results table ready ainda ani confirm చేసి, ఏదైనా missing experiment ఉంటే cheppandi."}]}, {"num": 10, "phase": "Phase 5: Writing", "title": "Writing - Core Sections", "days": [{"title": "Write Abstract", "topics": ["Problem statement in 1-2 sentences", "Our approach in 1-2 sentences", "Key results in 1-2 sentences", "Significance/impact in 1 sentence"], "task": "Abstract draft (own words) tీసుకొచ్చి cheయండి, review చేద్దాం."}, {"title": "Write Introduction", "topics": ["Motivate the problem (why fraud detection + privacy matters)", "Briefly introduce QML and FL concepts for readers", "State the gap in existing work", "State our contribution clearly"], "task": "Introduction కి 'contribution' paragraph (own words) రాయండి."}, {"title": "Finalize Related Work", "topics": ["Polish the Week-3 draft", "Ensure proper paraphrasing (no copied sentences)", "Add proper citations for all 5+ papers", "Logical flow between paragraphs"], "task": "Related work paragraph లో ఏదైనా line original paper తో too similar గా ఉందేమో check cheయండి."}, {"title": "Write Methodology Section", "topics": ["Describe architecture with diagram reference", "Describe quantum circuit design with equations", "Describe federated aggregation algorithm", "Describe noise-robustness testing approach"], "task": "Methodology section లో ఒక equation (federated averaging) సరిగ్గా వ్రాశారో check cheయండి."}, {"title": "Write Experimental Setup Section", "topics": ["Describe dataset and preprocessing", "Describe baselines used", "Describe evaluation metrics", "Describe hardware/software setup (reproducibility)"], "task": "Experimental Setup section చదివి, ఎవరైనా ఇంకొకరు ఇదే experiment repeat చేయగలరా అని check cheయండి."}, {"title": "Write Results Section", "topics": ["Present main results table with explanation", "Present ablation study results", "Present noise-robustness results", "Objective tone - no over-claiming"], "task": "Results section లో ఒక number ఎందుకు ఆ విధంగా వచ్చిందో (reasoning) రాయండి."}, {"title": "Write Discussion Section", "topics": ["Interpret what the results mean", "Connect back to the research gap from Related Work", "Discuss practical implications for banks/institutions", "Be honest about surprising or weak results too"], "task": "Discussion section లో మన weakest result గురించి honest గా ఒక paragraph రాయండి."}]}, {"num": 11, "phase": "Phase 5: Writing", "title": "Writing - Polish", "days": [{"title": "Write Limitations & Future Work", "topics": ["List honest limitations (simulator-only, dataset scope, qubit count, etc.)", "Suggest concrete future directions", "Be specific, not generic", "This section builds reviewer trust - be genuine"], "task": "Mన paper కి 3 genuine limitations (own words) రాయండి."}, {"title": "Write Conclusion", "topics": ["Summarize contribution in 2-3 sentences", "Restate key result", "End with broader impact statement", "No new information introduced here"], "task": "Conclusion paragraph (own words) draft చేయండి."}, {"title": "Format Figures and Tables", "topics": ["Ensure all figures have clear captions", "Ensure all tables are readable and consistently formatted", "Number figures/tables correctly and reference them in text", "Check resolution/quality for submission"], "task": "అన్ని figures/tables కి captions ఉన్నాయా అని check cheయండి."}, {"title": "Compile References (IEEE format)", "topics": ["Ensure all 5+ cited papers are properly formatted", "Add any additional papers cited during writing", "Check in-text citation numbers match reference list", "Verify all links/DOIs are correct"], "task": "Reference list లో [1] నుండి చివరి వరకూ, ఒక్కటి కూడా missing citation లేదని verify cheయండి."}, {"title": "Full Paper Read-Through & Self-Edit", "topics": ["Read the entire paper start to finish in one sitting", "Check logical flow between sections", "Fix grammar, clarity, consistency issues", "Check that abstract matches what's actually in the paper"], "task": "Full paper చదివేటప్పుడు కనిపించిన 2-3 issues cheppandi."}, {"title": "Originality / Plagiarism Check", "topics": ["Run through a plagiarism checker if available", "Rephrase any sentences too close to source papers", "Verify every claim is either our result or properly cited", "Double-check paraphrased summaries from Week 3"], "task": "Plagiarism check లో ఏదైనా flag వస్తే, ఆ sentence ని ఎలా rephrase చేశారో cheppandi."}, {"title": "Guide/Sir Feedback Round", "topics": ["Share draft with your guide/professor", "Note all feedback points", "Prioritize which changes are essential vs optional", "Plan the incorporation in remaining time"], "task": "Sir feedback lో వచ్చిన అత్యంత important comment ఏమిటో cheppandi."}]}, {"num": 12, "phase": "Phase 5: Writing", "title": "Submission", "days": [{"title": "Incorporate Feedback", "topics": ["Address every feedback point from your guide", "Re-verify results/claims after any changes", "Update abstract/conclusion if scope changed", "Get a final sign-off if possible"], "task": "Feedback ఆధారంగా చేసిన అతిపెద్ద change ఏమిటో cheppandi."}, {"title": "Format for Target Venue", "topics": ["Download the target conference/journal's template (IEEE/Springer)", "Reformat the paper to match exactly (margins, fonts, sections)", "Check page limit compliance", "Verify author info / affiliations formatting"], "task": "Target venue ఏది ani decide చేశారో, దాని page limit enta ani cheppandi."}, {"title": "Prepare Submission Materials", "topics": ["Write cover letter (if required)", "Prepare author bios / conflict of interest statements", "Prepare supplementary material (code, extra results) if allowed", "Check all submission portal requirements"], "task": "Submission portal కి ఏమేమి files అవసరమో list cheయండి."}, {"title": "Final Proofreading", "topics": ["One more full read for typos and clarity", "Have someone else (peer) read it if possible", "Check consistent terminology throughout (e.g. QFGNN-FFD everywhere, not mixed names)", "Verify all numbers match between text, tables, and abstract"], "task": "Paper అంతటా model పేరు (QFGNN-FFD) consistent గా వాడారో check cheయండి."}, {"title": "Submit the Paper", "topics": ["Upload to the submission portal", "Double-check the submission confirmation", "Save all submission confirmation emails/IDs", "Celebrate this milestone!"], "task": "Submission confirm ఐన తర్వాత, confirmation number/email save చేశారో cheppandi."}, {"title": "Prepare for Reviewer Questions", "topics": ["Anticipate likely reviewer criticisms (simulator-only, small scale, etc.)", "Draft honest, prepared responses", "Keep experiment logs organized for quick reference", "Plan for a possible revision round"], "task": "Reviewers అడగవచ్చు అనుకునే అత్యంత కష్టమైన ప్రశ్న ఏమిటో cheppandi - దానికి సమాధానం prepare cheద్దాం."}, {"title": "Buffer / Wrap-Up Day", "topics": ["Catch up on anything delayed", "Archive all code, data, and paper versions properly", "Reflect on what you learned across the whole project", "Plan next steps (revision, new project, etc.)"], "task": "ఈ మొత్తం project లో మీరు నేర్చుకున్న అత్యంత విలువైన విషయం ఏమిటో cheppandi."}]}], "papers": [{"title": "QFNN-FFD: Quantum Federated Neural Network for Financial Fraud Detection", "authors": "N. Innan, A. Marchisio, M. Shafique, M. Bennai", "venue": "arXiv:2404.02595, 2024", "link": "https://arxiv.org/abs/2404.02595", "summary": "Base paper. Combines Quantum Neural Networks with Federated Learning: each bank trains a QNN locally, only model weights (not data) go to a central server for averaging. Tested on IEEE-CIS dataset with 6 Qiskit noise models.", "keyTerms": ["QNN", "Federated Averaging", "PennyLane", "Qiskit Noise Models", "IEEE-CIS dataset"], "problem": "Banks can't share raw data (privacy), but need a strong shared fraud model; also need robustness to real quantum hardware noise.", "results": "Precision above 95%; ~80% accuracy retained under noise.", "limitations": "Simulator-only, single dataset, small scale, no security analysis of aggregation, no graph structure."}, {"title": "Financial Fraud Detection using Quantum Graph Neural Networks (QGNN)", "authors": "N. Innan, A. Sawaika, A. Dhor, S. Dutta, et al.", "venue": "arXiv:2309.01127 (2023); Quantum Machine Intelligence, 2024", "link": "https://arxiv.org/abs/2309.01127", "summary": "Treats transactions as a graph (accounts = nodes, transactions = edges) and builds a Quantum Graph Neural Network to catch relational fraud patterns like fraud rings.", "keyTerms": ["QGNN", "Graph-structured data", "Nodes and Edges", "Message passing"], "problem": "Classical fraud detection ignores relational structure between accounts.", "results": "Competitive/improved performance vs classical graph baselines.", "limitations": "No Federated Learning (no privacy angle), hard to scale to large real graphs, low interpretability."}, {"title": "Unsupervised Quantum Machine Learning for Fraud Detection", "authors": "O. Kyriienko, E. B. Magnusson", "venue": "arXiv:2208.01203, 2022", "link": "https://arxiv.org/abs/2208.01203", "summary": "Uses quantum kernels (One-Class SVM style) for unsupervised anomaly detection - no fraud labels needed. Tests re-uploading quantum kernels up to 20 qubits.", "keyTerms": ["Unsupervised Learning", "Quantum Kernels", "OC-SVM", "Average Precision"], "problem": "Labeled fraud data is rare/expensive; need to catch unseen fraud patterns.", "results": "~15% average-precision advantage over classical at 20 qubits (simulated).", "limitations": "Advantage only at high qubit counts (not yet realistic on hardware); kernel methods scale poorly; no FL/privacy angle."}, {"title": "Financial Fraud Detection: A Comparative Study of Quantum Machine Learning Models", "authors": "N. Innan, M. A.-Z. Khan, M. Bennai", "venue": "arXiv:2308.05237 (2023); Int. J. Quantum Information, 2024", "link": "https://arxiv.org/abs/2308.05237", "summary": "Benchmarks 4 QML models (QSVC, VQC, Estimator QNN, Sampler QNN) on the same fraud task to see which architecture and circuit design works best.", "keyTerms": ["QSVC", "VQC", "Estimator QNN", "Sampler QNN", "Feature Map", "Ansatz"], "problem": "No systematic comparison existed of which QML model/circuit design is strongest for fraud detection.", "results": "QSVC best, F1 ~0.98 for both classes.", "limitations": "Small/simple datasets, no Federated Learning, no noise-robustness testing."}, {"title": "QADQN: Quantum Attention Deep Q-Network for Financial Market Prediction", "authors": "S. Dutta, N. Innan, A. Marchisio, et al.", "venue": "arXiv:2408.03088; IEEE QCE 2024", "link": "https://arxiv.org/abs/2408.03088", "summary": "Not fraud detection directly, but same research group - combines quantum circuits with attention mechanisms and reinforcement learning for market prediction. Useful for borrowing 'attention' ideas.", "keyTerms": ["Quantum Attention", "Deep Q-Network", "Reinforcement Learning"], "problem": "Classical DQNs struggle with long-range dependencies in market data.", "results": "Quantum + attention + RL shown feasible and competitive.", "limitations": "Different task (not classification); same simulator-only limitation as the rest of the field."}], "weeklyQuiz": ["Qubit ni classical bit tho compare chesi cheppandi (superposition enti).|Bloch sphere meeda |+> state ekkada untundo, enduku.|Hadamard gate mariyu CNOT gate kalipi e Bell state create chestayo cheppandi.|Angle encoding vs amplitude encoding difference enti.|VQC (Variational Quantum Circuit) structure lo unna 3 main layers enti.", "FedAvg algorithm ela pani chestundo cheppandi.|Non-IID data problem enti, fraud detection context lo.|Message passing GNN lo ela jarugutundo cheppandi.|GCN, GraphSAGE, GAT madhya teda enti.|FL+GNN kalipithe mana architecture ela untundo sketch cheyandi.", "QFNN-FFD paper architecture (Fig 2) main steps enti.|QGNN paper lo node ni ela define chesaro cheppandi.|Mana paper novelty gap enti.|PennyLane TorchLayer enduku vadutaro cheppandi.|Related work section enduku paraphrase cheyalo cheppandi.", "QFGNN-FFD pipeline lo 4 main blocks enti.|Local client circuit design order enti (encoding->?->?).|FedAvg vs weighted FedAvg enduku enchukunnaro.|Noise robustness testing plan enti.|Federated averaging formula notation tho rayandi.", "Dataset lo fraud ratio enta.|Angle encoding kosam features ni 0-pi range ki enduku scale chestaru.|Transaction graph lo node ni ela define chesaro.|Federated partition lo enta mandi clients simulate chestunnaro, reason.|End-to-end data pipeline lo validate chesina steps enti.", "Local quantum graph circuit output shape enti.|Quantum message-passing layer lo entangling gates ela map chesaro.|TorchLayer wrapping enduku avasaram.|FedAvg server logic ela pani chestundo.|6 noise models lo edi most damaging.", "Classical GNN baseline accuracy enta vachindi.|Classical FL vs Quantum FL training time teda enta.|QFNN-FFD (non-graph) baseline vs full model expected difference enti.|Tune cheyalsina top 3 hyperparameters enti.|Code lo slowest part edi identify chesaro.", "Main experiment final F1 score enta.|Comparison table lo mana model e baseline kanna better.|Noise kinda accuracy enta taggindi.|Graph structure teesesthe emaindi (ablation).|Round1 lo athyanta surprising finding enti.", "Round1 nunchi fix chesina most important issue enti.|Best qubit count/time tradeoff edi dorikindi.|Client count perige kొddi performance ela marindi.|Results std deviation enta (multiple seeds).|Literature benchmarks kanna mana model e metric lo better.", "Abstract lo problem+approach+result ela sankshiptam ga rasaro.|Introduction contribution paragraph enti.|Methodology section lo federated averaging equation sariga undha.|Results section lo prathi number reasoning tho ela vivarincharo.|Discussion lo weakest result gurinchi em rasaro.", "Paper ki 3 genuine limitations enti.|Conclusion 2-3 sentences lo em rasaro.|Figures/tables ki captions unnaya.|Reference list lo edaina citation missing undha.|Plagiarism check lo flag vachina sentence ela rephrase chesaro.", "Feedback aadharanga chesina athipedda change enti.|Target venue page limit enta.|Submission portal ki avasaramaina files enti.|Model peru (QFGNN-FFD) paper anthata consistent ga vadaro.|Reviewers adagavachu anukune kashtamaina prashna enti, daniki samadhanam enti."]};
+
+window.DATA = DATA;
+
+</script>
+
+<script>
+  // In-memory localStorage shim for preview (artifact sandboxes disallow real localStorage)
+  (function(){
+    let store = {};
+    window.localStorage = {
+      getItem: k => (k in store ? store[k] : null),
+      setItem: (k,v) => { store[k] = String(v); },
+      removeItem: k => { delete store[k]; }
+    };
+  })();
+</script>
+<script>
+/* ============================================================
+   QFNN-FFD Research Lab — app.js
+   ============================================================ */
+
+/* ---------- small helpers ---------- */
+function escapeHtml(str){
+  return String(str)
+    .replace(/&/g, "&amp;").replace(/</g, "&lt;")
+    .replace(/>/g, "&gt;").replace(/"/g, "&quot;");
+}
+function todayStr(d){ d = d || new Date(); d.setHours(0,0,0,0); return d.toISOString().slice(0,10); }
+function dateFromStr(s){ return new Date(s + "T00:00:00"); }
+function daysBetween(a,b){ return Math.round((b-a)/86400000); }
+function globalIdx(w,d){ return (w-1)*7 + d; }
+function fromGlobalIdx(idx){ return { w: Math.floor((idx-1)/7)+1, d: ((idx-1)%7)+1 }; }
+const TOTAL_DAYS = DATA.weeks.length * 7; // 84
+function dayKey(w,d){ return w + "-" + d; }
+
+/* ---------- auth ---------- */
+let currentUser = null; // {id,name,role}
+
+function renderLoginNames(){
+  const box = document.getElementById("loginNames");
+  box.innerHTML = "";
+  USERS.forEach(u=>{
+    const btn = document.createElement("button");
+    btn.className = "login-name-btn";
+    btn.innerHTML = '<span>' + escapeHtml(u.name) + '</span>' +
+      '<span class="role-tag">' + (u.role === "admin" ? "Teacher" : "Student") + '</span>';
+    btn.addEventListener("click", ()=>selectLoginName(u, btn));
+    box.appendChild(btn);
+  });
+}
+function selectLoginName(user, btn){
+  document.querySelectorAll(".login-name-btn").forEach(b=>b.classList.remove("selected"));
+  btn.classList.add("selected");
+  document.getElementById("loginPassRow").classList.add("show");
+  document.getElementById("loginError").textContent = "";
+  const input = document.getElementById("loginPassInput");
+  input.value = "";
+  input.focus();
+  document.getElementById("loginSubmitBtn").onclick = ()=>tryLogin(user, input.value);
+  input.onkeydown = (e)=>{ if(e.key === "Enter") tryLogin(user, input.value); };
+}
+function tryLogin(user, pass){
+  if(pass !== user.password){
+    document.getElementById("loginError").textContent = "Wrong password. Try again.";
+    return;
+  }
+  localStorage.setItem("qfnn_current_user_id", user.id);
+  bootAsUser(user);
+}
+function tryAutoLogin(){
+  const savedId = localStorage.getItem("qfnn_current_user_id");
+  if(!savedId) return false;
+  const user = USERS.find(u=>u.id === savedId);
+  if(!user) return false;
+  bootAsUser(user);
+  return true;
+}
+function logout(){
+  localStorage.removeItem("qfnn_current_user_id");
+  location.reload();
+}
+
+/* ---------- per-user cloud/local state ---------- */
+let STATE = null; // loaded doc for currentUser
+let db = null;
+let firestoreReady = false;
+let saveTimer = null;
+
+function defaultState(){
+  return {
+    checks: {}, notes: {},
+    dayComplete: {}, dayCompleteAt: {},
+    weekQuizAnswers: {}, weekQuizDone: {},
+    completedDayCount: 0,
+    lastActivityDate: null,
+    streak: 0,
+    updatedAt: Date.now()
+  };
+}
+
+function initFirebase(){
+  const cfg = window.FIREBASE_CONFIG;
+  const configured = cfg && cfg.apiKey && cfg.apiKey.indexOf("PASTE_") !== 0;
+  if(!configured){
+    setConnBadge(false, "Local only");
+    return false;
+  }
+  try{
+    firebase.initializeApp(cfg);
+    db = firebase.firestore();
+    firestoreReady = true;
+    setConnBadge(true, "Synced");
+    return true;
+  }catch(e){
+    console.error("firebase init failed", e);
+    setConnBadge(false, "Local only");
+    return false;
+  }
+}
+function setConnBadge(online, label){
+  const el = document.getElementById("connBadge");
+  el.textContent = label;
+  el.className = "conn-badge " + (online ? "online" : "offline");
+}
+
+function loadStateLocal(userId){
+  try{
+    const raw = localStorage.getItem("qfnn_state_" + userId);
+    return raw ? Object.assign(defaultState(), JSON.parse(raw)) : defaultState();
+  }catch(e){ return defaultState(); }
+}
+function saveStateLocal(userId, state){
+  try{ localStorage.setItem("qfnn_state_" + userId, JSON.stringify(state)); }catch(e){}
+}
+
+function loadState(userId, cb){
+  if(firestoreReady){
+    db.collection("qfnn_progress").doc(userId).get().then(doc=>{
+      const state = doc.exists ? Object.assign(defaultState(), doc.data()) : defaultState();
+      cb(state);
+      // keep listening for changes from other devices
+      db.collection("qfnn_progress").doc(userId).onSnapshot(snap=>{
+        if(!snap.exists) return;
+        const remote = Object.assign(defaultState(), snap.data());
+        if(remote.updatedAt && remote.updatedAt !== STATE.updatedAt){
+          STATE = remote;
+          renderAll();
+        }
+      });
+    }).catch(e=>{ console.error(e); cb(loadStateLocal(userId)); });
+  } else {
+    cb(loadStateLocal(userId));
+  }
+}
+function saveState(){
+  STATE.updatedAt = Date.now();
+  saveStateLocal(currentUser.id, STATE);
+  if(!firestoreReady) return;
+  clearTimeout(saveTimer);
+  saveTimer = setTimeout(()=>{
+    db.collection("qfnn_progress").doc(currentUser.id).set(STATE, { merge: true }).catch(e=>console.error("save failed", e));
+  }, 300);
+}
+function pushFeed(entry){
+  entry.ts = Date.now();
+  if(firestoreReady){
+    db.collection("qfnn_feed").add(entry).catch(e=>console.error(e));
+  } else {
+    const raw = localStorage.getItem("qfnn_feed_local");
+    const arr = raw ? JSON.parse(raw) : [];
+    arr.unshift(entry);
+    localStorage.setItem("qfnn_feed_local", JSON.stringify(arr.slice(0,60)));
+  }
+}
+
+/* ---------- topic/day helpers (this user) ---------- */
+function getChecks(w,d,len){
+  const key = dayKey(w,d);
+  if(!STATE.checks[key] || STATE.checks[key].length !== len){
+    STATE.checks[key] = new Array(len).fill(false);
+  }
+  return STATE.checks[key];
+}
+function countDay(w,d,len){ return getChecks(w,d,len).filter(Boolean).length; }
+function isDayComplete(w,d){ return !!STATE.dayComplete[dayKey(w,d)]; }
+function isWeekQuizDone(w){ return !!STATE.weekQuizDone[w]; }
+
+function isDayUnlocked(w,d){
+  const idx = globalIdx(w,d);
+  if(idx === 1) return true;
+  const prev = fromGlobalIdx(idx-1);
+  if(!isDayComplete(prev.w, prev.d)) return false;
+  if(prev.d === 7 && !isWeekQuizDone(prev.w)) return false;
+  return true;
+}
+function isWeekUnlocked(w){ return isDayUnlocked(w,1); }
+
+function canMarkDayComplete(w,d,len){
+  const c = countDay(w,d,len);
+  const note = (STATE.notes[dayKey(w,d)] || "").trim();
+  return c === len && note.length > 0;
+}
+
+function markDayComplete(w,d){
+  const key = dayKey(w,d);
+  if(STATE.dayComplete[key]) return;
+  STATE.dayComplete[key] = true;
+  STATE.dayCompleteAt[key] = todayStr();
+  STATE.completedDayCount = (STATE.completedDayCount||0) + 1;
+
+  const stats = computeDeadlineStats(STATE, false);
+  bumpStreak();
+  saveState();
+
+  const week = DATA.weeks.find(x=>x.num===w);
+  const dayTitle = week.days[d-1].title;
+  pushFeed({
+    userId: currentUser.id, userName: currentUser.name,
+    type: "complete", weekNum: w, dayNum: d,
+    message: "Today's \"" + dayTitle + "\" work completed by " + currentUser.name
+  });
+  showToast("Nice! Day " + d + " (Week " + w + ") marked complete.");
+
+  const newStats = computeDeadlineStats(STATE, false);
+  if(newStats.ahead > 0){
+    pushFeed({
+      userId: currentUser.id, userName: currentUser.name,
+      type: "milestone",
+      message: "🎉 " + currentUser.name + " is ahead of schedule — great work!"
+    });
+    showToast("🎉 You're ahead of schedule! Appreciation logged for the team to see.");
+  }
+  renderAll();
+}
+function bumpStreak(){
+  const today = todayStr();
+  const yesterday = todayStr(new Date(Date.now()-86400000));
+  if(STATE.lastActivityDate === today){ /* already counted */ }
+  else if(STATE.lastActivityDate === yesterday){ STATE.streak = (STATE.streak||0) + 1; }
+  else { STATE.streak = 1; }
+  STATE.lastActivityDate = today;
+}
+function displayStreak(state){
+  const today = todayStr();
+  const yesterday = todayStr(new Date(Date.now()-86400000));
+  if(!state.lastActivityDate) return 0;
+  if(state.lastActivityDate === today || state.lastActivityDate === yesterday) return state.streak || 0;
+  return 0; // gap of 2+ days breaks the streak
+}
+
+function submitWeekQuiz(w, val){
+  STATE.weekQuizAnswers[w] = val;
+  if(val && val.trim().length > 0){
+    STATE.weekQuizDone[w] = true;
+    pushFeed({
+      userId: currentUser.id, userName: currentUser.name,
+      type: "weekquiz", weekNum: w,
+      message: currentUser.name + " finished the Week " + w + " revision quiz"
+    });
+  }
+  saveState();
+  renderAll();
+}
+
+/* ---------- deadline math ----------
+   totalDeadline = 89 fixed (84 work days + 5 buffer).
+   Each calendar day that passes without that day's module done
+   adds to "missed"; finishing more than one module in a single
+   calendar day builds "ahead" credit. remaining = 89 - completed
+   - ahead + missed.
+------------------------------------------------------------- */
+function computeDeadlineStats(state){
+  const total = SCHEDULE_CONFIG.totalDeadlineDays;
+  const start = dateFromStr(SCHEDULE_CONFIG.programStartDate);
+  const today = new Date(); today.setHours(0,0,0,0);
+  const since = Math.max(0, daysBetween(start, today));
+  const expected = Math.min(SCHEDULE_CONFIG.totalWorkDays, since + 1);
+  const completed = state.completedDayCount || 0;
+  const missed = Math.max(0, expected - completed);
+  const ahead = Math.max(0, completed - expected);
+  const remaining = total - completed - ahead + missed;
+  return { total, expected, completed, missed, ahead, remaining };
+}
+
+/* ---------- rendering ---------- */
+function computeWeekProgress(week){
+  let total=0, done=0;
+  week.days.forEach((day,di)=>{ total += day.topics.length; done += countDay(week.num, di+1, day.topics.length); });
+  return { total, done };
+}
+function computeOverallProgress(){
+  let total=0, done=0;
+  DATA.weeks.forEach(w=>{ const p = computeWeekProgress(w); total+=p.total; done+=p.done; });
+  return { total, done };
+}
+function circleDash(fraction, r){
+  const c = 2*Math.PI*r; const f = Math.max(0,Math.min(1,fraction));
+  return (f*c).toFixed(1) + " " + c.toFixed(1);
+}
+function renderOverall(){
+  const { total, done } = computeOverallProgress();
+  document.getElementById("overallCount").textContent = done + " / " + total;
+  const pct = total ? done/total : 0;
+  document.getElementById("ringFg").setAttribute("stroke-dasharray", circleDash(pct,24));
+  document.getElementById("ringLabel").textContent = Math.round(pct*100) + "%";
+}
+
+let selectedWeek = 1;
+
+function renderSidebar(){
+  const phases = {};
+  DATA.weeks.forEach(w=>{ (phases[w.phase] = phases[w.phase]||[]).push(w); });
+  const sidebar = document.getElementById("sidebar");
+  sidebar.innerHTML = "";
+  Object.keys(phases).forEach(phaseName=>{
+    const group = document.createElement("div");
+    group.className = "phase-group";
+    const label = document.createElement("div");
+    label.className = "phase-label"; label.textContent = phaseName;
+    group.appendChild(label);
+    phases[phaseName].forEach(w=>{
+      const { total, done } = computeWeekProgress(w);
+      const pct = total ? (done/total*100) : 0;
+      const unlocked = isWeekUnlocked(w.num);
+      const chip = document.createElement("button");
+      chip.className = "week-chip" + (w.num===selectedWeek?" active":"") + (unlocked?"":" locked");
+      chip.innerHTML =
+        '<div class="wnum">' + w.num + '</div>' +
+        '<div class="wtitle"><span>' + escapeHtml(w.title) + (unlocked?'':' <span class="lock-ic">🔒</span>') + '</span>' +
+        '<div class="wmini-bar"><div class="wmini-fill" style="width:' + pct + '%"></div></div></div>';
+      if(unlocked) chip.addEventListener("click", ()=>{ selectedWeek = w.num; renderAll(); });
+      group.appendChild(chip);
+    });
+    sidebar.appendChild(group);
+  });
+}
+
+function questionBlockHtml(week, di, day){
+  const dNum = di+1;
+  const done = isDayComplete(week.num, dNum);
+  let html = '<div class="quiz-box' + (done?'':' locked-quiz') + '">';
+  html += '<div class="quiz-label">5 Quick Recall Questions ' + (done?'(unlocked)':'(unlocks after you tick "Mark Day Complete")') + '</div>';
+  if(!done){
+    html += '<div class="quiz-locked-msg">Finish today\'s topics and answer the task below, then mark the day complete to reveal these.</div>';
+  } else {
+    day.topics.forEach((t,i)=>{
+      html += '<div class="quiz-q"><b>Q' + (i+1) + '.</b> Explain: ' + escapeHtml(t) + '</div>';
+    });
+    html += '<div class="quiz-q"><b>Q5.</b> ' + escapeHtml(day.task) + '</div>';
+  }
+  html += '</div>';
+  return html;
+}
+
+function weekQuizHtml(week){
+  const day7done = isDayComplete(week.num,7);
+  if(!day7done) return "";
+  const q = DATA.weeklyQuiz[week.num-1].split("|");
+  const done = isWeekQuizDone(week.num);
+  let html = '<div class="week-quiz-card">';
+  html += '<h4>Week ' + week.num + ' Revision Quiz' + (done ? ' ✅ done' : ' — required to unlock Week ' + (week.num+1)) + '</h4>';
+  q.forEach((qq,i)=>{ html += '<div class="quiz-q"><b>Q' + (i+1) + '.</b> ' + escapeHtml(qq) + '</div>'; });
+  html += '<textarea class="task-answer" id="weekQuizArea-' + week.num + '" placeholder="Type your combined answers here...">' + escapeHtml(STATE.weekQuizAnswers[week.num]||"") + '</textarea>';
+  html += '<div class="mark-complete-row">';
+  html += '<button class="mark-complete-btn" onclick="submitWeekQuiz(' + week.num + ', document.getElementById(\'weekQuizArea-' + week.num + '\').value)">' + (done?'Update answers':'Submit & unlock next week') + '</button>';
+  html += '</div></div>';
+  return html;
+}
+
+function renderRoadmap(){
+  const week = DATA.weeks.find(w=>w.num===selectedWeek);
+  const main = document.getElementById("mainRoadmap");
+  const { total, done } = computeWeekProgress(week);
+  const pct = total ? (done/total*100) : 0;
+
+  let html = '<div class="week-header">';
+  html += '<div class="week-eyebrow">' + escapeHtml(week.phase) + ' &middot; Week ' + week.num + ' of 12</div>';
+  html += '<h2>' + escapeHtml(week.title) + '</h2>';
+  html += '<div class="week-progress-line"><span>' + done + ' / ' + total + ' topics</span>';
+  html += '<div class="week-progress-track"><div class="week-progress-fill" style="width:' + pct + '%"></div></div></div></div>';
+  html += '<div class="days">';
+
+  week.days.forEach((day, di)=>{
+    const dNum = di+1;
+    const len = day.topics.length;
+    const c = countDay(week.num, dNum, len);
+    const complete = isDayComplete(week.num, dNum);
+    const unlocked = isDayUnlocked(week.num, dNum);
+    const dashFrac = len ? c/len : 0;
+    const cardId = "day-" + week.num + "-" + dNum;
+
+    html += '<div class="day-card' + (complete?' complete':'') + (unlocked?'':' locked') + '" id="' + cardId + '" data-week="' + week.num + '" data-day="' + dNum + '">';
+    html += '  <div class="day-head" onclick="' + (unlocked ? 'toggleDay(' + week.num + ',' + dNum + ')' : '') + '">';
+    html += '    <div class="day-dial"><svg width="40" height="40" viewBox="0 0 40 40">';
+    html += '      <circle class="bg" cx="20" cy="20" r="17"></circle>';
+    html += '      <circle class="fg" cx="20" cy="20" r="17" stroke-dasharray="' + circleDash(dashFrac,17) + '"></circle></svg>';
+    html += '      <div class="num">' + (unlocked ? c + '/' + len : '🔒') + '</div></div>';
+    html += '    <div class="day-title"><div class="d-eyebrow">Day ' + dNum + '</div><h3>' + escapeHtml(day.title) + '</h3></div>';
+    html += '    <div class="chevron">' + (unlocked ? '&#9662;' : '') + '</div>';
+    html += '  </div>';
+    if(unlocked){
+      html += '  <div class="day-body">';
+      html += '    <ul class="topic-list">';
+      day.topics.forEach((t,ti)=>{
+        const checked = getChecks(week.num,dNum,len)[ti];
+        html += '<li class="topic-item' + (checked?' done':'') + '" onclick="toggleTopic(' + week.num + ',' + dNum + ',' + ti + ',' + len + ')">';
+        html += '<div class="qubit-box' + (checked?' checked':'') + '"></div><div class="topic-text">' + escapeHtml(t) + '</div></li>';
+      });
+      html += '    </ul>';
+      html += '    <div class="task-box">';
+      html += '      <div class="task-label">Today\'s Task</div>';
+      html += '      <div class="task-q">' + escapeHtml(day.task) + '</div>';
+      html += '      <textarea class="task-answer" placeholder="Mee answer ikkada raayandi (required to mark day complete)..." onchange="saveNote(' + week.num + ',' + dNum + ', this.value)">' + escapeHtml(STATE.notes[dayKey(week.num,dNum)]||"") + '</textarea>';
+      html += '      <div class="task-saved-hint" id="hint-' + week.num + '-' + dNum + '"></div>';
+      html += '    </div>';
+
+      html += '    <div class="mark-complete-row">';
+      if(complete){
+        html += '<span class="day-complete-badge">✅ Completed ' + (STATE.dayCompleteAt[dayKey(week.num,dNum)]||"") + '</span>';
+      } else {
+        const can = canMarkDayComplete(week.num,dNum,len);
+        html += '<button class="mark-complete-btn" ' + (can?'':'disabled') + ' onclick="markDayComplete(' + week.num + ',' + dNum + ')">Mark Day Complete</button>';
+        html += '<span class="mark-complete-hint">' + (can ? "Ready — this locks in today's progress and unlocks the next day." : "Tick every topic and fill in the task answer to unlock this button.") + '</span>';
+      }
+      html += '    </div>';
+
+      html += questionBlockHtml(week, di, day);
+      if(dNum===7){ html += weekQuizHtml(week); }
+      html += '  </div>';
+    }
+    html += '</div>';
+  });
+  html += '</div>';
+  main.innerHTML = html;
+}
+function toggleDay(w,d){ document.getElementById("day-"+w+"-"+d).classList.toggle("open"); }
+function toggleTopic(w,d,ti,len){
+  if(!isDayUnlocked(w,d)) return;
+  const arr = getChecks(w,d,len);
+  arr[ti] = !arr[ti];
+  saveState();
+  const wasOpen = document.getElementById("day-"+w+"-"+d).classList.contains("open");
+  renderAll();
+  if(wasOpen) document.getElementById("day-"+w+"-"+d).classList.add("open");
+}
+function saveNote(w,d,val){
+  STATE.notes[dayKey(w,d)] = val;
+  saveState();
+  const hint = document.getElementById("hint-"+w+"-"+d);
+  if(hint){ hint.textContent = "Saved."; setTimeout(()=>{ if(hint) hint.textContent=""; },1500); }
+  renderAll();
+  const card = document.getElementById("day-"+w+"-"+d);
+  if(card) card.classList.add("open");
+}
+
+/* ---------- Today panel ---------- */
+function renderToday(){
+  const stats = computeDeadlineStats(STATE);
+  const idx = Math.min(TOTAL_DAYS, stats.completed + 1);
+  const { w, d } = fromGlobalIdx(idx);
+  const week = DATA.weeks.find(x=>x.num===w);
+  const day = week ? week.days[d-1] : null;
+  const dueToday = stats.missed >= 0 && stats.completed < stats.expected;
+
+  let html = '';
+
+  if(dueToday && stats.completed < TOTAL_DAYS){
+    html += '<div class="reminder-banner" id="reminderBanner">⏰ You haven\'t ticked off today\'s work yet — finish it before the day ends or your deadline moves out by a day.'
+      + '<span class="countdown" id="midnightCountdown"></span></div>';
+  }
+  if(stats.ahead > 0){
+    html += '<div class="appreciate-banner">🎉 You\'re ' + stats.ahead + ' day(s) ahead of schedule — appreciation logged on the Team Progress feed!</div>';
+  }
+
+  html += '<div class="today-hero">';
+  html += '<div class="eyebrow">' + (week ? week.phase + ' &middot; Week ' + w + ', Day ' + d : 'Program complete') + '</div>';
+  html += '<h2>' + (day ? escapeHtml(day.title) : 'You have finished the full 84-day schedule 🎉') + '</h2>';
+  html += '<button class="notif-btn" id="enableNotifBtn">' + notifBtnLabel() + '</button>';
+  html += '<div class="notif-hint">' + notifHintText() + '</div>';
+  html += '<div class="today-stats">';
+  html += statBox('Days Remaining', stats.remaining, stats.remaining>stats.total ? 'bad' : (stats.remaining < stats.total-stats.completed ? 'good':''));
+  html += statBox('Missed Days', stats.missed, stats.missed>0 ? 'warn':'good');
+  html += statBox('Current Streak', displayStreak(STATE) + ' 🔥', '');
+  html += statBox('Completed', stats.completed + ' / ' + TOTAL_DAYS, '');
+  html += '</div></div>';
+
+  if(day){
+    html += '<div style="color:var(--text-dim); font-size:13px; margin-bottom:10px;">Jump into the full checklist and task on the <b>Roadmap</b> tab (Week ' + w + ' &rarr; Day ' + d + ').</div>';
+    html += '<button class="mark-complete-btn" onclick="goToRoadmapDay(' + w + ',' + d + ')">Open Today\'s Day</button>';
+  }
+
+  document.getElementById("mainToday").innerHTML = html;
+  startMidnightCountdown();
+  const btn = document.getElementById("enableNotifBtn");
+  if(btn) btn.addEventListener("click", requestNotifications);
+}
+function statBox(label,val,cls){
+  return '<div class="today-stat ' + (cls||'') + '"><div class="val">' + val + '</div><div class="lbl">' + label + '</div></div>';
+}
+function goToRoadmapDay(w,d){
+  document.querySelector('.tab-btn[data-tab="roadmap"]').click();
+  selectedWeek = w;
+  renderAll();
+  setTimeout(()=>{ const card = document.getElementById("day-"+w+"-"+d); if(card) card.classList.add("open"); }, 50);
+}
+let midnightTimer = null;
+function startMidnightCountdown(){
+  clearInterval(midnightTimer);
+  const el = document.getElementById("midnightCountdown");
+  if(!el) return;
+  function tick(){
+    const now = new Date();
+    const midnight = new Date(now); midnight.setHours(24,0,0,0);
+    const ms = midnight - now;
+    const h = Math.floor(ms/3600000), m = Math.floor((ms%3600000)/60000);
+    el.textContent = h + "h " + m + "m left today";
+  }
+  tick();
+  midnightTimer = setInterval(tick, 30000);
+}
+
+/* ---------- notifications ----------
+   Best-effort, zero-backend reminders. These only fire while this
+   tab (or installed PWA) is open somewhere in the background — a
+   browser can't wake up and notify you after being fully closed
+   without a push server, which we're deliberately not adding.
+   To make "best effort" actually useful we: (a) check in at several
+   points through the day, not just once, (b) re-arm every time the
+   app is opened so a closed-then-reopened tab still gets covered,
+   and (c) show a hard-to-miss banner across every tab, not just Today.
+------------------------------------------------------------- */
+const NOTIF_CHECKPOINTS = [
+  { h:19, m:0,  msg: "Evening reminder — get today's work ticked off to keep your streak alive." },
+  { h:22, m:30, msg: "Last call — under two hours left today before the deadline counter moves up." }
+];
+let reminderTimers = [];
+
+function notifPrefKey(){ return "qfnn_notif_enabled_" + (currentUser ? currentUser.id : "anon"); }
+function isNotifEnabled(){ return localStorage.getItem(notifPrefKey()) === "1"; }
+function setNotifEnabled(v){ localStorage.setItem(notifPrefKey(), v ? "1" : "0"); }
+
+function notifBtnLabel(){
+  if(!("Notification" in window)) return "🔕 Reminders not supported on this browser";
+  if(Notification.permission === "denied") return "🔕 Reminders blocked in browser settings";
+  return isNotifEnabled() ? "🔔 Reminders on — tap to turn off" : "🔔 Enable reminders on this device";
+}
+function notifHintText(){
+  if(isNotifEnabled()) return "You'll get an evening nudge and a last-call reminder before midnight — only while this tab or the installed app is open somewhere.";
+  return "Free, no account needed. Only works while this tab (or the installed app) is open in the background — closing the browser fully still means no ping, we're not running a server.";
+}
+
+function requestNotifications(){
+  if(!("Notification" in window)){
+    showToast("This browser doesn't support notifications.");
+    return;
+  }
+  if(isNotifEnabled()){
+    setNotifEnabled(false);
+    clearAllReminderTimers();
+    showToast("Reminders turned off on this device.");
+    renderAll();
+    return;
+  }
+  Notification.requestPermission().then(perm=>{
+    if(perm === "granted"){
+      setNotifEnabled(true);
+      new Notification("QFNN-FFD Tracker", { body: "Reminders enabled. You'll get a few check-ins through the day while this tab is open." });
+      scheduleAllReminders();
+      showToast("Reminders enabled — keep this tab (or the installed app) open in the background.");
+    } else {
+      showToast("Notifications blocked. The in-app banner will still remind you.");
+    }
+    renderAll();
+  });
+}
+
+function clearAllReminderTimers(){
+  reminderTimers.forEach(t=>clearTimeout(t));
+  reminderTimers = [];
+}
+
+function scheduleAllReminders(){
+  clearAllReminderTimers();
+  if(!("Notification" in window) || Notification.permission !== "granted") return;
+  const now = new Date();
+  NOTIF_CHECKPOINTS.forEach(cp=>{
+    const target = new Date(now); target.setHours(cp.h, cp.m, 0, 0);
+    const delay = target - now;
+    if(delay <= 0) return; // that checkpoint already passed today
+    const t = setTimeout(()=>fireCheckpointReminder(cp.msg), delay);
+    reminderTimers.push(t);
+  });
+}
+function fireCheckpointReminder(msg){
+  if(!STATE) return;
+  const stats = computeDeadlineStats(STATE);
+  if(stats.completed < stats.expected && Notification.permission === "granted"){
+    new Notification("QFNN-FFD Tracker", { body: msg });
+    if(navigator.vibrate) navigator.vibrate([120,60,120]);
+  }
+}
+// Arm reminders on every load if the user previously enabled them —
+// covers the case where they closed and reopened the tab.
+function armRemindersIfEnabled(){
+  if(isNotifEnabled() && "Notification" in window && Notification.permission === "granted"){
+    scheduleAllReminders();
+  }
+}
+
+/* ---------- global reminder strip (shown on every tab) ---------- */
+function renderGlobalReminder(){
+  const host = document.getElementById("globalReminderStrip");
+  if(!host || !STATE){ if(host) host.innerHTML = ""; return; }
+  const stats = computeDeadlineStats(STATE);
+  if(stats.completed >= stats.expected || stats.completed >= TOTAL_DAYS){
+    host.innerHTML = "";
+    return;
+  }
+  const now = new Date();
+  const hour = now.getHours();
+  let level = "low";
+  if(hour >= 21) level = "high";
+  else if(hour >= 18) level = "mid";
+  const midnight = new Date(now); midnight.setHours(24,0,0,0);
+  const ms = midnight - now;
+  const h = Math.floor(ms/3600000), m = Math.floor((ms%3600000)/60000);
+  host.innerHTML = '<div class="global-strip ' + level + '">⏰ Today\'s work isn\'t ticked off yet — ' + h + 'h ' + m + 'm left before the deadline counter moves up.</div>';
+}
+
+/* ---------- Papers tab (unchanged logic) ---------- */
+function renderPapers(){
+  const main = document.getElementById("mainPapers");
+  let html = '<div class="papers-intro">Top 5 research papers behind QFNN-FFD, summarized: abstract (in plain words), key terms, problem solved, results, and limitations. Click a card to expand.</div>';
+  html += '<div class="paper-grid">';
+  DATA.papers.forEach((p,i)=>{
+    html += '<div class="paper-card" id="paper-' + i + '">';
+    html += '  <div class="paper-head" onclick="togglePaper(' + i + ')"><div>';
+    html += '    <div class="paper-num">Paper ' + (i+1) + '</div><h3>' + escapeHtml(p.title) + '</h3>';
+    html += '    <div class="paper-meta">' + escapeHtml(p.authors) + ' &middot; ' + escapeHtml(p.venue) + '</div></div>';
+    html += '    <div class="chevron">&#9662;</div></div>';
+    html += '  <div class="paper-body">';
+    html += '    <p><a class="paper-link" href="' + p.link + '" target="_blank" rel="noopener">' + p.link + '</a></p>';
+    html += '    <div class="paper-section-label">Summary</div><p>' + escapeHtml(p.summary) + '</p>';
+    html += '    <div class="paper-section-label">Key Terms</div><div class="chip-row">' + p.keyTerms.map(t=>'<span class="chip">'+escapeHtml(t)+'</span>').join('') + '</div>';
+    html += '    <div class="paper-section-label">Problem Solved</div><p>' + escapeHtml(p.problem) + '</p>';
+    html += '    <div class="paper-section-label">Key Results</div><p>' + escapeHtml(p.results) + '</p>';
+    html += '    <div class="paper-section-label">Limitations</div><p>' + escapeHtml(p.limitations) + '</p>';
+    html += '  </div></div>';
+  });
+  html += '</div>';
+  main.innerHTML = html;
+}
+function togglePaper(i){ document.getElementById("paper-"+i).classList.toggle("open"); }
+
+/* ---------- Team Progress tab ---------- */
+let teamCache = {}; // userId -> state, loaded via one-off get() calls for all students
+let feedCache = [];
+
+function loadTeamData(cb){
+  const students = USERS.filter(u=>u.role==="student");
+  if(firestoreReady){
+    Promise.all(students.map(u=>
+      db.collection("qfnn_progress").doc(u.id).get().then(doc=>({ id:u.id, state: doc.exists?doc.data():defaultState() }))
+    )).then(results=>{
+      results.forEach(r=>{ teamCache[r.id] = Object.assign(defaultState(), r.state); });
+      db.collection("qfnn_feed").orderBy("ts","desc").limit(30).get().then(snap=>{
+        feedCache = snap.docs.map(d=>d.data());
+        cb();
+      }).catch(()=>cb());
+    }).catch(()=>cb());
+  } else {
+    students.forEach(u=>{ teamCache[u.id] = u.id===currentUser.id ? STATE : loadStateLocal(u.id); });
+    const raw = localStorage.getItem("qfnn_feed_local");
+    feedCache = raw ? JSON.parse(raw) : [];
+    cb();
+  }
+}
+
+function renderTeam(){
+  loadTeamData(()=>{
+    const main = document.getElementById("mainTeam");
+    let html = '<div class="papers-intro">Everyone on the team — including your tutor — sees this same panel. No separate admin login, no hidden controls.</div>';
+    html += '<div class="team-grid">';
+    USERS.filter(u=>u.role==="student").forEach(u=>{
+      const state = teamCache[u.id] || defaultState();
+      const stats = computeDeadlineStats(state);
+      const idx = Math.min(TOTAL_DAYS, stats.completed+1);
+      const { w, d } = fromGlobalIdx(idx);
+      const doneToday = stats.completed >= stats.expected;
+      html += '<div class="team-card">';
+      html += '<div class="t-avatar">' + escapeHtml(u.name.slice(0,1)) + '</div>';
+      html += '<div><div class="t-name">' + escapeHtml(u.name) + '</div>';
+      html += '<div class="t-sub">Week ' + w + ', Day ' + d + ' of 84 &middot; <span class="pill ' + (doneToday?'done':'pending') + '">' + (doneToday?'Up to date':'Pending today') + '</span></div></div>';
+      html += '<div class="t-status">';
+      html += '<div class="t-stat"><div class="v">' + stats.remaining + '</div><div class="l">Days Left</div></div>';
+      html += '<div class="t-stat"><div class="v">' + stats.missed + '</div><div class="l">Missed</div></div>';
+      html += '<div class="t-stat"><div class="v">' + displayStreak(state) + ' 🔥</div><div class="l">Streak</div></div>';
+      html += '<div class="t-stat"><div class="v">' + stats.completed + '</div><div class="l">Completed</div></div>';
+      html += '</div></div>';
+    });
+    html += '</div>';
+
+    html += '<div class="feed-title">Live Activity Feed</div><div class="feed-list">';
+    if(feedCache.length===0){ html += '<div class="feed-empty">No activity yet today — first tick of the day shows up here.</div>'; }
+    feedCache.forEach(f=>{
+      const cls = f.type==="milestone" ? "milestone" : "";
+      html += '<div class="feed-item ' + cls + '"><span>' + escapeHtml(f.message) + '</span><span class="fi-time">' + relTime(f.ts) + '</span></div>';
+    });
+    html += '</div>';
+    main.innerHTML = html;
+  });
+}
+function relTime(ts){
+  if(!ts) return "";
+  const mins = Math.floor((Date.now()-ts)/60000);
+  if(mins < 1) return "just now";
+  if(mins < 60) return mins + "m ago";
+  const hrs = Math.floor(mins/60);
+  if(hrs < 24) return hrs + "h ago";
+  return Math.floor(hrs/24) + "d ago";
+}
+
+/* ---------- toast ---------- */
+function showToast(msg){
+  const host = document.getElementById("toastHost");
+  const t = document.createElement("div");
+  t.className = "toast"; t.textContent = msg;
+  host.appendChild(t);
+  setTimeout(()=>t.remove(), 5000);
+}
+
+/* ---------- tabs / global render ---------- */
+function renderAll(){
+  renderOverall();
+  renderSidebar();
+  renderGlobalReminder();
+  const activeTab = document.querySelector(".tab-btn.active").getAttribute("data-tab");
+  if(activeTab==="roadmap") renderRoadmap();
+  if(activeTab==="today") renderToday();
+  if(activeTab==="papers") renderPapers();
+  if(activeTab==="team") renderTeam();
+}
+
+document.querySelectorAll(".tab-btn").forEach(btn=>{
+  btn.addEventListener("click", ()=>{
+    document.querySelectorAll(".tab-btn").forEach(b=>b.classList.remove("active"));
+    btn.classList.add("active");
+    const tab = btn.getAttribute("data-tab");
+    document.getElementById("layoutRoadmap").style.display = tab==="roadmap" ? "flex" : "none";
+    document.getElementById("mainRoadmap").style.display = tab==="roadmap" ? "block" : "none";
+    document.getElementById("mainToday").style.display = tab==="today" ? "block" : "none";
+    document.getElementById("mainPapers").style.display = tab==="papers" ? "block" : "none";
+    document.getElementById("mainTeam").style.display = tab==="team" ? "block" : "none";
+    renderAll();
+  });
+});
+document.getElementById("logoutBtn").addEventListener("click", logout);
+
+/* ---------- boot ---------- */
+function bootAsUser(user){
+  currentUser = user;
+  document.getElementById("loginScreen").style.display = "none";
+  document.getElementById("appRoot").style.display = "block";
+  document.getElementById("whoName").textContent = user.name + (user.role==="admin" ? " (Teacher)" : "");
+  document.getElementById("whoAvatar").textContent = user.name.slice(0,1);
+
+  loadState(user.id, (state)=>{
+    STATE = state;
+    document.getElementById("layoutRoadmap").style.display = "none";
+    document.getElementById("mainRoadmap").style.display = "none";
+    renderAll();
+    armRemindersIfEnabled();
+    const first = document.querySelector(".day-card:not(.locked)");
+    if(first) first.classList.add("open");
+  });
+
+  if("serviceWorker" in navigator){
+    navigator.serviceWorker.register("sw.js").catch(()=>{});
+  }
+}
+
+(function init(){
+  initFirebase();
+  renderLoginNames();
+  if(!tryAutoLogin()){
+    document.getElementById("loginScreen").style.display = "flex";
+  }
+})();
+
+</script>
+</body>
+</html>
