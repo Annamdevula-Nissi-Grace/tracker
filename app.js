@@ -42,14 +42,7 @@ function selectLoginName(user, btn){
   document.getElementById("loginSubmitBtn").onclick = ()=>tryLogin(user, input.value);
   input.onkeydown = (e)=>{ if(e.key === "Enter") tryLogin(user, input.value); };
 }
-function tryLogin(user, pass){
-  if(pass !== user.password){
-    document.getElementById("loginError").textContent = "Wrong password. Try again.";
-    return;
-  }
-  localStorage.setItem("qfnn_current_user_id", user.id);
-  bootAsUser(user);
-}
+
 function tryAutoLogin(){
   const savedId = localStorage.getItem("qfnn_current_user_id");
   if(!savedId) return false;
