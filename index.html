@@ -1,0 +1,89 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<meta name="theme-color" content="#10112a">
+<title>QFNN-FFD Research Lab</title>
+<link rel="manifest" href="manifest.json">
+<link rel="stylesheet" href="style.css">
+</head>
+<body>
+
+<div id="loginScreen">
+  <div class="login-card">
+    <h1>QFNN-FFD Research Lab</h1>
+    <p class="sub">Pick your name to continue</p>
+    <div class="login-names" id="loginNames"></div>
+    <div class="login-pass-row" id="loginPassRow">
+      <input type="password" id="loginPassInput" placeholder="Password" autocomplete="off">
+      <button class="login-btn" id="loginSubmitBtn">Enter</button>
+    </div>
+    <div class="login-error" id="loginError"></div>
+    <div class="login-note">This is a simple team gate, not real account security — don't reuse a sensitive password here.</div>
+  </div>
+</div>
+
+<div id="appRoot" style="display:none;">
+
+  <div class="topbar">
+    <div class="brand">
+      <div class="brand-mark"></div>
+      <div>
+        <h1>QFNN-FFD Research Lab</h1>
+        <p>12-week tutor tracker</p>
+      </div>
+    </div>
+    <div style="display:flex; align-items:center; gap:16px; flex-wrap:wrap;">
+      <span class="conn-badge" id="connBadge">checking…</span>
+      <div class="who-am-i">
+        <div class="avatar" id="whoAvatar">–</div>
+        <span id="whoName">–</span>
+        <button class="logout-btn" id="logoutBtn">Switch user</button>
+      </div>
+      <div class="overall-progress">
+        <div class="overall-text">
+          Overall progress<br>
+          <b id="overallCount">0 / 0</b> topics
+        </div>
+        <div class="ring">
+          <svg width="56" height="56" viewBox="0 0 56 56">
+            <circle class="ring-bg" cx="28" cy="28" r="24"></circle>
+            <circle class="ring-fg" id="ringFg" cx="28" cy="28" r="24" stroke-dasharray="0 999"></circle>
+          </svg>
+          <div class="ring-label" id="ringLabel">0%</div>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <div id="globalReminderStrip"></div>
+
+  <div class="tabs">
+    <button class="tab-btn active" data-tab="today">Today</button>
+    <button class="tab-btn" data-tab="roadmap">Roadmap</button>
+    <button class="tab-btn" data-tab="papers">Literature (5 Papers)</button>
+    <button class="tab-btn" data-tab="team">Team Progress</button>
+  </div>
+
+  <div class="layout" id="layoutRoadmap">
+    <div class="sidebar" id="sidebar"></div>
+    <div class="main" id="mainRoadmap" style="display:none;"></div>
+  </div>
+  <div class="main" id="mainToday" style="padding: 20px 28px 60px 28px;"></div>
+  <div class="main" id="mainPapers" style="display:none; padding: 20px 28px 60px 28px;"></div>
+  <div class="main" id="mainTeam" style="display:none; padding: 20px 28px 60px 28px;"></div>
+
+</div>
+
+<div id="toastHost"></div>
+
+<!-- Firebase (compat build, simplest for a plain script setup) -->
+<script src="https://www.gstatic.com/firebasejs/10.12.2/firebase-app-compat.js"></script>
+<script src="https://www.gstatic.com/firebasejs/10.12.2/firebase-firestore-compat.js"></script>
+
+<script src="config.js"></script>
+<script src="data.js"></script>
+<script src="app.js"></script>
+</body>
+</html>
