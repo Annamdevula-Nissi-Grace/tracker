@@ -18,15 +18,23 @@
    only saved on this one device/browser — the exact problem you
    were trying to fix), so please do this step first.
 ------------------------------------------------------------- */
-const FIREBASE_CONFIG = {
-  apiKey: "PASTE_YOUR_API_KEY_HERE",
-  authDomain: "PASTE_YOUR_PROJECT.firebaseapp.com",
-  projectId: "PASTE_YOUR_PROJECT_ID",
-  storageBucket: "PASTE_YOUR_PROJECT.appspot.com",
-  messagingSenderId: "PASTE_YOUR_SENDER_ID",
-  appId: "PASTE_YOUR_APP_ID"
-};
+const firebaseConfig = {
 
+  apiKey: "AIzaSyB0RNXEwmsMF3XSwqCogUGt9T_bXOrV_l8",
+
+  authDomain: "qfnn-ffd-tracker.firebaseapp.com",
+
+  projectId: "qfnn-ffd-tracker",
+
+  storageBucket: "qfnn-ffd-tracker.firebasestorage.app",
+
+  messagingSenderId: "1003223339659",
+
+  appId: "1:1003223339659:web:704b345e6e65027abfba8e",
+
+  measurementId: "G-9VJYHZ805H"
+
+};
 /* ---------- 2. TEAM MEMBERS ----------
    role: "student" tracks daily roadmap progress.
    role: "admin"   is the teacher — same app, same permissions,
